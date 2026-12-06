@@ -68,7 +68,7 @@ Everything runs in the visitor's browser: p5.js draws the canvas, Matter.js runs
 
 ## Credits
 
-- **Illustration style references:** food illustrations I collected (including work signed noyahjung and ENHO): saturated color, soft gradients, grain, frosted containers. Used only as style direction; every illustration here is drawn from scratch in `art.js`, nothing was traced or copied.
+- **Illustration style references:** food illustrations I collected (including work signed noyahjung and ENHO): saturated color, soft gradients, grain, frosted containers. For the dish pictures, top-down food illustrations I collected (including work signed Kali Ciesemier and PaledyART). Used only as style direction; every illustration here is drawn from scratch in `art.js` and `dish-art.js`, nothing was traced or copied.
 - **Interaction reference:** the homepage of [onecuriousdsouza.com](https://www.onecuriousdsouza.com/) by Ankita D'Souza (drag-to-reshelve product pile). No artwork or code was copied.
 - **Libraries:** [p5.js](https://p5js.org/) (LGPL-2.1), [Matter.js](https://brm.io/matter-js/) (MIT).
 - **Store information:** [NYC Tourism](https://www.nyctourism.com/articles/asian-culture-long-island-city/), [Atly](https://www.atly.com/location/KoufukuMarket). Snack names in the sample data come from NYC Tourism's description.
@@ -84,6 +84,7 @@ Everything runs in the visitor's browser: p5.js draws the canvas, Matter.js runs
 | `art.js` | Product illustrations drawn in code |
 | `bento.html`, `bento.js` | Bento page and the bowl builder |
 | `menu.js` | Today's sample menu: dishes, bowl sizes, bases, drinks |
+| `dish-art.js` | Top-down dish illustrations drawn in code |
 | `cart.js` | Cart shared by both pages (simulated checkout) |
 | `style.css` | All styles |
 | `lib/` | p5.js and Matter.js |

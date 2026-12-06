@@ -52,11 +52,11 @@ function renderDishes() {
     for (const d of TODAY_DISHES.filter(d => d.type === type)) {
       const picked = state.dishes.includes(d.id);
       const btn = document.createElement("button");
-      btn.className = "dish" + (picked ? " on" : "");
+      btn.className = "dish" + (picked ? " on" : "") + (!state.size ? " waiting" : "");
       btn.setAttribute("aria-pressed", picked);
       // Can't pick: no size yet, sold out, or already full (unless un-picking)
       btn.disabled = !state.size || d.soldOut || (full && !picked);
-      btn.innerHTML = `<span class="blob" style="--c:${d.color}"></span>
+      btn.innerHTML = `<img class="dish-art" src="${DishArt.dishImage(d.id)}" alt="">
         <span class="dish-name">${d.en}<span>${d.zh}</span></span>
         ${d.soldOut ? '<span class="tag">Sold out</span>' : ""}`;
       btn.addEventListener("click", () => toggleDish(d.id));
@@ -83,6 +83,13 @@ function renderOptions(boxId, options, key, disabled) {
     btn.setAttribute("aria-checked", state[key] === opt);
     btn.disabled = disabled;
     btn.textContent = opt;
+    if (key === "base" && !disabled) {
+      const img = document.createElement("img");
+      img.className = "option-art";
+      img.src = DishArt.dishImage(DishArt.baseKey(opt));
+      img.alt = "";
+      btn.prepend(img);
+    }
     btn.addEventListener("click", () => { state[key] = opt; render(); });
     box.appendChild(btn);
   }
@@ -99,16 +106,24 @@ function renderTray() {
 
   const base = document.createElement("div");
   base.className = "slot base" + (state.base ? " filled" : "");
-  base.style.setProperty("--c", state.base && state.base.startsWith("Rice") ? "#fffaf0" : "#f2c46d");
-  base.textContent = state.base ? state.base.split(" ").slice(0, -1).join(" ") || state.base : "rice / noodles";
+  if (state.base) {
+    base.style.backgroundImage = `url(${DishArt.dishImage(DishArt.baseKey(state.base))})`;
+    base.innerHTML = `<span>${state.base.split(" ").slice(0, -1).join(" ")}</span>`;
+  } else {
+    base.textContent = "rice / noodles";
+  }
   tray.appendChild(base);
 
   for (let i = 0; i < slots; i++) {
     const d = dishById(state.dishes[i]);
     const slot = document.createElement("div");
     slot.className = "slot dish-slot" + (d ? " filled" : "");
-    if (d) slot.style.setProperty("--c", d.color);
-    slot.textContent = d ? d.en : "dish " + (i + 1);
+    if (d) {
+      slot.style.backgroundImage = `url(${DishArt.dishImage(d.id)})`;
+      slot.innerHTML = `<span>${d.en}</span>`;
+    } else {
+      slot.textContent = "dish " + (i + 1);
+    }
     tray.appendChild(slot);
   }
 
