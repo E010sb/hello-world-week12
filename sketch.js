@@ -30,7 +30,8 @@ function setup() {
 
   buildProductList();
   document.getElementById("card-close").addEventListener("click", hideCard);
-  document.addEventListener("keydown", e => { if (e.key === "Escape") hideCard(); });
+  setupCart();
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { hideCard(); closeCart(); } });
 }
 
 function scaleFactor() {
@@ -64,7 +65,7 @@ function addItem(product) {
   });
   Body.setAngle(body, random(-0.3, 0.3));
   Composite.add(engine.world, body);
-  items.push({ body, product, w, h, open: 0, isOpen: false });
+  items.push({ body, product, w, h, open: 0, isOpen: false, art: makeArt(product, w, h) });
 }
 
 function draw() {
@@ -80,81 +81,55 @@ function draw() {
   // Cursor feedback
   const over = itemAt(mouseX, mouseY);
   cursor(grab ? "grabbing" : over ? "grab" : "default");
+  if (over && !grab) drawHoverTag(over);
 
   if (grab) grab.constraint.pointA = { x: mouseX, y: mouseY };
 }
 
 function drawItem(it) {
-  const { body, product, w, h } = it;
+  const { body, product, w, h, art } = it;
   // Ease the lid toward open (1) or closed (0) a little every frame
   it.open = lerp(it.open || 0, it.isOpen ? 1 : 0, 0.15);
+  const ctx = drawingContext; // draw the pre-made illustration canvases directly
 
   push();
   translate(body.position.x, body.position.y);
   rotate(body.angle);
-  rectMode(CENTER);
-  stroke("#2b1d14");
-  strokeWeight(2);
 
-  if (product.kind === "bento") {
-    if (it.open > 0.02) drawBentoInside(w, h);
-    // The lid lifts up and away as the box opens
-    translate(0, -it.open * h * 0.85);
-    fill(product.color);
-    rect(0, 0, w, h, 10);
-    // Lid line and a label band, so bento boxes read differently from snacks
-    line(-w / 2, -h / 4, w / 2, -h / 4);
-    noStroke();
-    fill("#fff6d6");
-    rect(0, h / 8, w * 0.8, h * 0.35, 6);
-    fill("#2b1d14");
+  if (art.still) {
+    ctx.drawImage(art.still, -w / 2, -h / 2, w, h);
   } else {
-    fill(product.color);
-    rect(0, 0, w, h, 10);
-    noStroke();
-    fill("#fff6d6");
+    // Bento: crossfade from frosted (closed) to clear (open) food...
+    ctx.globalAlpha = 1 - it.open;
+    ctx.drawImage(art.frosted, -w / 2, -h / 2, w, h);
+    ctx.globalAlpha = it.open;
+    ctx.drawImage(art.clear, -w / 2, -h / 2, w, h);
+    ctx.globalAlpha = 1;
+    // ...while the lid lifts up and tips back
+    translate(0, -it.open * h * 0.55);
+    rotate(-it.open * 0.25);
+    ctx.drawImage(art.lid, -w / 2, -h / 2, w, h * 0.32);
   }
-
-  textAlign(CENTER, CENTER);
-  textStyle(BOLD);
-  textSize(constrain(min(w, h) * 0.16, 9, 17));
-  const label = product.name;
-  const tall = h > w * 1.3; // tall packages get sideways text
-  const textY = !tall && product.kind === "bento" ? h / 8 : 0;
-  translate(0, textY);
-  if (tall) rotate(-HALF_PI);
-  // Never draw a label upside down: if the item has turned past 90°,
-  // spin the text half a turn so it still reads from left to right.
-  if (isUpsideDown(body.angle + (tall ? -HALF_PI : 0))) rotate(PI);
-  if (tall) text(label, 0, 0, h * 0.9, w * 0.9);
-  else text(label, 0, 0, w * 0.85, h * 0.8);
   pop();
 }
 
-// What you see when a bento box is open.
-// STAND-IN: generic compartments, not the store's real dishes.
-function drawBentoInside(w, h) {
-  fill("#2b1d14");
-  rect(0, 0, w, h, 10);                                   // tray
-  stroke("#2b1d14");
-  strokeWeight(1.5);
-  fill("#fffaf0");
-  rect(-w * 0.22, 0, w * 0.42, h * 0.78, 6);              // rice
+// Name tag next to the cursor, since the illustrations have no printed labels
+function drawHoverTag(it) {
+  const label = it.product.name + (it.product.soldOut ? " · sold out" : "");
+  push();
+  textFont("Arial");
+  textStyle(BOLD);
+  textSize(13);
+  const tw = textWidth(label) + 20;
+  const x = constrain(mouseX + 14, 8, width - tw - 8);
+  const y = mouseY - 34;
   noStroke();
-  fill("#c0392b");
-  circle(-w * 0.22, 0, min(w, h) * 0.14);                 // pickled plum
-  stroke("#2b1d14");
-  fill("#d98b3a");
-  rect(w * 0.21, -h * 0.2, w * 0.4, h * 0.36, 6);         // main dish
-  fill("#6aa84f");
-  rect(w * 0.105, h * 0.2, w * 0.19, h * 0.34, 6);        // greens
-  fill("#f1c232");
-  rect(w * 0.315, h * 0.2, w * 0.19, h * 0.34, 6);        // egg
-}
-
-function isUpsideDown(angle) {
-  const a = Math.atan2(Math.sin(angle), Math.cos(angle)); // wrap to -PI..PI
-  return Math.abs(a) > HALF_PI;
+  fill("#2b1d14");
+  rect(x, y, tw, 24, 12);
+  fill("#fff6d6");
+  textAlign(LEFT, CENTER);
+  text(label, x + 10, y + 12);
+  pop();
 }
 
 // ---------- dragging and tapping ----------
@@ -166,7 +141,9 @@ function itemAt(x, y) {
   return items.filter(i => found.includes(i.body)).pop();
 }
 
-function mousePressed() {
+function mousePressed(event) {
+  // Ignore clicks on the card, cart and menu that sit on top of the shelf
+  if (event && event.target && event.target.tagName !== "CANVAS") return;
   const it = itemAt(mouseX, mouseY);
   if (!it) return;
   const local = Matter.Vector.rotate(
@@ -250,6 +227,16 @@ function openItem(it) {
 }
 
 function showCard(product) {
+  currentProduct = product;
+  document.getElementById("cart").hidden = true;
+  const add = document.getElementById("card-add");
+  if (product.soldOut) {
+    add.disabled = true;
+    add.textContent = "Sold out today (sample)";
+  } else {
+    add.disabled = false;
+    add.textContent = `Add to cart · $${product.price.toFixed(2)}`;
+  }
   document.getElementById("card-kind").textContent =
     product.kind === "bento" ? "Bento · goes to Bento section (planned)" : "Market · goes to Market section (planned)";
   document.getElementById("card-name").textContent = product.name;
@@ -275,4 +262,111 @@ function buildProductList() {
     li.appendChild(btn);
     ul.appendChild(li);
   }
+}
+
+// ---------- cart: order online, pick up in store ----------
+// SIMULATED: the cart lives only in this browser tab. No payment is taken,
+// nothing is sent to the store, and a page reload empties it.
+
+let currentProduct = null;
+const cart = new Map(); // product name -> { product, qty }
+
+function setupCart() {
+  document.getElementById("card-add").addEventListener("click", () => {
+    if (currentProduct) addToCart(currentProduct);
+  });
+  document.getElementById("cart-btn").addEventListener("click", openCart);
+  document.getElementById("cart-close").addEventListener("click", closeCart);
+  document.getElementById("place-order").addEventListener("click", placeOrder);
+}
+
+function addToCart(product) {
+  if (product.soldOut) return; // edge case: can't add a sold-out item
+  const line = cart.get(product.name) || { product, qty: 0 };
+  line.qty += 1;
+  cart.set(product.name, line);
+  updateCartCount();
+  showToast(`Added ${product.name}`);
+}
+
+function changeQty(name, delta) {
+  const line = cart.get(name);
+  if (!line) return;
+  line.qty += delta;
+  if (line.qty <= 0) cart.delete(name);
+  updateCartCount();
+  renderCart();
+}
+
+function updateCartCount() {
+  let n = 0;
+  for (const { qty } of cart.values()) n += qty;
+  document.getElementById("cart-count").textContent = n;
+}
+
+function openCart() {
+  hideCard();
+  document.getElementById("cart-done").hidden = true;
+  document.getElementById("cart-msg").textContent = "";
+  renderCart();
+  document.getElementById("cart").hidden = false;
+}
+
+function closeCart() {
+  document.getElementById("cart").hidden = true;
+}
+
+function renderCart() {
+  const ul = document.getElementById("cart-lines");
+  ul.innerHTML = "";
+  let total = 0;
+  for (const [name, { product, qty }] of cart) {
+    total += product.price * qty;
+    const li = document.createElement("li");
+    const label = document.createElement("span");
+    label.className = "name";
+    label.textContent = `${name} × ${qty}`;
+    const minus = document.createElement("button");
+    minus.textContent = "−";
+    minus.setAttribute("aria-label", `One less ${name}`);
+    minus.addEventListener("click", () => changeQty(name, -1));
+    const plus = document.createElement("button");
+    plus.textContent = "+";
+    plus.setAttribute("aria-label", `One more ${name}`);
+    plus.addEventListener("click", () => changeQty(name, 1));
+    li.append(label, minus, plus);
+    ul.appendChild(li);
+  }
+  const empty = cart.size === 0;
+  document.getElementById("cart-empty").hidden = !empty;
+  document.getElementById("cart-checkout").hidden = empty;
+  document.getElementById("cart-total").textContent = `$${total.toFixed(2)}`;
+}
+
+function placeOrder() {
+  const time = document.getElementById("pickup-time").value;
+  const msg = document.getElementById("cart-msg");
+  if (cart.size === 0) return;
+  if (!time) { // edge case: no pickup time chosen
+    msg.textContent = "Please choose a pickup time first.";
+    return;
+  }
+  msg.textContent = "";
+  cart.clear();
+  updateCartCount();
+  renderCart();
+  document.getElementById("cart-empty").hidden = true;
+  const done = document.getElementById("cart-done");
+  done.textContent = `Order placed for ${time} (simulated: nothing was sent and nothing was charged).`;
+  done.hidden = false;
+  document.getElementById("pickup-time").value = "";
+}
+
+let toastTimer = null;
+function showToast(text) {
+  const t = document.getElementById("toast");
+  t.textContent = text;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (t.hidden = true), 1600);
 }
