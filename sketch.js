@@ -1,0 +1,226 @@
+// Koufuku Happiness Shelf: homepage prototype
+// p5.js draws everything; Matter.js handles gravity, collisions and dragging.
+
+const { Engine, Bodies, Body, Composite, Constraint, Query } = Matter;
+
+let engine;
+let items = [];        // { body, product }
+let walls = [];
+let grab = null;       // { constraint, item, startX, startY, startTime }
+let spawnQueue = [];
+let hasDragged = false;
+
+const FLOOR_GAP = 36;  // leave room for the footer
+const TAP_MOVE = 6;    // px: less movement than this = a tap, not a drag
+const TAP_TIME = 300;  // ms
+const MAX_SPEED = 35;  // stops fast throws from passing through walls
+
+function setup() {
+  const c = createCanvas(windowWidth, windowHeight);
+  c.parent("shelf");
+  textFont("Arial");
+
+  engine = Engine.create();
+  engine.gravity.y = 1;
+  buildWalls();
+
+  // Drop products in one at a time, bento boxes first so snacks land on top
+  spawnQueue = [...PRODUCTS].sort((a, b) => (a.kind === "bento" ? -1 : 1));
+  spawnQueue.forEach((p, i) => setTimeout(() => addItem(p), 250 * i));
+
+  buildProductList();
+  document.getElementById("card-close").addEventListener("click", hideCard);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hideCard(); });
+}
+
+function scaleFactor() {
+  return constrain(width / 1280, 0.55, 1);
+}
+
+function buildWalls() {
+  walls.forEach(w => Composite.remove(engine.world, w));
+  const t = 200; // thick walls are harder to pass through
+  const opts = { isStatic: true, friction: 0.8 };
+  walls = [
+    Bodies.rectangle(width / 2, height - FLOOR_GAP + t / 2, width * 2, t, opts), // floor
+    Bodies.rectangle(-t / 2, height / 2, t, height * 4, opts),                    // left
+    Bodies.rectangle(width + t / 2, height / 2, t, height * 4, opts),             // right
+  ];
+  Composite.add(engine.world, walls);
+}
+
+function addItem(product) {
+  const s = scaleFactor();
+  const w = product.w * s;
+  const h = product.h * s;
+  const x = random(w, width - w);
+  const y = -h - random(50, 200);
+  const body = Bodies.rectangle(x, y, w, h, {
+    chamfer: { radius: 10 * s },
+    density: product.kind === "bento" ? 0.004 : 0.001, // bento feels heavier
+    friction: 0.6,
+    restitution: product.kind === "bento" ? 0.05 : 0.3, // snacks bounce more
+  });
+  Body.setAngle(body, random(-0.3, 0.3));
+  Composite.add(engine.world, body);
+  items.push({ body, product, w, h });
+}
+
+function draw() {
+  clear();
+  limitSpeed();
+  Engine.update(engine, 1000 / 60);
+  respawnLostItems();
+
+  for (const it of items) drawItem(it);
+
+  // Cursor feedback
+  const over = itemAt(mouseX, mouseY);
+  cursor(grab ? "grabbing" : over ? "grab" : "default");
+
+  if (grab) grab.constraint.pointA = { x: mouseX, y: mouseY };
+}
+
+function drawItem({ body, product, w, h }) {
+  push();
+  translate(body.position.x, body.position.y);
+  rotate(body.angle);
+  rectMode(CENTER);
+  stroke("#2b1d14");
+  strokeWeight(2);
+  fill(product.color);
+  rect(0, 0, w, h, 10);
+
+  if (product.kind === "bento") {
+    // Lid line and a label band, so bento boxes read differently from snacks
+    line(-w / 2, -h / 4, w / 2, -h / 4);
+    noStroke();
+    fill("#fff6d6");
+    rect(0, h / 8, w * 0.8, h * 0.35, 6);
+    fill("#2b1d14");
+  } else {
+    noStroke();
+    fill("#fff6d6");
+  }
+
+  textAlign(CENTER, CENTER);
+  textStyle(BOLD);
+  textSize(constrain(min(w, h) * 0.16, 9, 15));
+  const label = product.name;
+  if (h > w * 1.3) {
+    rotate(-HALF_PI); // tall packages get sideways text
+    text(label, 0, 0, h * 0.9, w * 0.9);
+  } else {
+    text(label, 0, product.kind === "bento" ? h / 8 : 0, w * 0.85, h * 0.8);
+  }
+  pop();
+}
+
+// ---------- dragging and tapping ----------
+
+function itemAt(x, y) {
+  const found = Query.point(items.map(i => i.body), { x, y });
+  if (!found.length) return null;
+  // the most recently added body is drawn on top, so pick the last match
+  return items.filter(i => found.includes(i.body)).pop();
+}
+
+function mousePressed() {
+  const it = itemAt(mouseX, mouseY);
+  if (!it) return;
+  const local = Matter.Vector.rotate(
+    { x: mouseX - it.body.position.x, y: mouseY - it.body.position.y },
+    -it.body.angle
+  );
+  const constraint = Constraint.create({
+    pointA: { x: mouseX, y: mouseY },
+    bodyB: it.body,
+    pointB: local,
+    stiffness: 0.2,
+    damping: 0.1,
+    length: 0,
+  });
+  Composite.add(engine.world, constraint);
+  grab = { constraint, item: it, startX: mouseX, startY: mouseY, startTime: millis() };
+  return false; // stop the page from scrolling on touch
+}
+
+function mouseDragged() {
+  if (!grab) return;
+  if (!hasDragged && dist(mouseX, mouseY, grab.startX, grab.startY) > TAP_MOVE) {
+    hasDragged = true;
+    document.getElementById("hint").classList.add("gone");
+  }
+  return false;
+}
+
+function mouseReleased() {
+  if (!grab) return;
+  Composite.remove(engine.world, grab.constraint);
+  const moved = dist(mouseX, mouseY, grab.startX, grab.startY);
+  const quick = millis() - grab.startTime < TAP_TIME;
+  if (moved < TAP_MOVE && quick) showCard(grab.item.product);
+  grab = null;
+  return false;
+}
+
+// ---------- edge cases ----------
+
+function limitSpeed() {
+  for (const { body } of items) {
+    const v = body.velocity;
+    const speed = Math.hypot(v.x, v.y);
+    if (speed > MAX_SPEED) {
+      Body.setVelocity(body, { x: (v.x / speed) * MAX_SPEED, y: (v.y / speed) * MAX_SPEED });
+    }
+  }
+}
+
+// If something is thrown off the screen anyway, drop it back in from the top.
+function respawnLostItems() {
+  for (const it of items) {
+    const p = it.body.position;
+    const lost = p.y > height + 300 || p.x < -300 || p.x > width + 300 || p.y < -2000;
+    if (lost && (!grab || grab.item !== it)) {
+      Body.setPosition(it.body, { x: random(it.w, width - it.w), y: -it.h });
+      Body.setVelocity(it.body, { x: 0, y: 0 });
+      Body.setAngularVelocity(it.body, 0);
+    }
+  }
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+  buildWalls();
+  // Keep everything inside the new width
+  for (const it of items) {
+    const x = constrain(it.body.position.x, it.w / 2, width - it.w / 2);
+    Body.setPosition(it.body, { x, y: Math.min(it.body.position.y, height - FLOOR_GAP - it.h) });
+  }
+}
+
+// ---------- info card and accessible list ----------
+
+function showCard(product) {
+  document.getElementById("card-kind").textContent =
+    product.kind === "bento" ? "Bento · goes to Bento section (planned)" : "Market · goes to Market section (planned)";
+  document.getElementById("card-name").textContent = product.name;
+  document.getElementById("card-line").textContent = product.line;
+  document.getElementById("card").hidden = false;
+}
+
+function hideCard() {
+  document.getElementById("card").hidden = true;
+}
+
+function buildProductList() {
+  const ul = document.getElementById("product-list");
+  for (const p of PRODUCTS) {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.textContent = `${p.name} (${p.kind})`;
+    btn.addEventListener("click", () => showCard(p));
+    li.appendChild(btn);
+    ul.appendChild(li);
+  }
+}

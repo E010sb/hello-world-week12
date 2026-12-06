@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Koufuku Market · Happiness Shelf (prototype)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="logo">Koufuku 幸福</span>
+    <nav>
+      <!-- Planned, not built yet -->
+      <a href="#" aria-disabled="true" title="Coming soon">Bento</a>
+      <a href="#" aria-disabled="true" title="Coming soon">Market</a>
+      <a href="#" aria-disabled="true" title="Coming soon">Cart (0)</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="wordmark" aria-hidden="true">KOUFUKU</h1>
+    <div id="shelf" aria-label="Interactive shelf of popular products. Drag to move, tap to learn more."></div>
+
+    <p class="hint" id="hint">Drag to reshelve · tap to see what it is</p>
+
+    <aside id="card" class="card" hidden>
+      <button class="card-close" id="card-close" aria-label="Close">×</button>
+      <p class="card-kind" id="card-kind"></p>
+      <h2 id="card-name"></h2>
+      <p id="card-line"></p>
+      <button class="card-add" disabled>Add to cart · coming soon</button>
+    </aside>
+
+    <!-- Same products as a plain list, for keyboard and screen-reader users -->
+    <section class="sr-only" aria-label="Product list">
+      <ul id="product-list"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    28-02 42nd Rd, Long Island City, NY 11101 · Prototype: sample data, stand-in shapes
+  </footer>
+
+  <script src="lib/p5.min.js"></script>
+  <script src="lib/matter.min.js"></script>
+  <script src="products.js"></script>
+  <script src="sketch.js"></script>
+</body>
+</html>
