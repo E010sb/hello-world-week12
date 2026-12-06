@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market · Koufuku Market (prototype)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+  <header class="topbar solid">
+    <a class="logo" href="index.html">Koufuku 幸福</a>
+    <nav>
+      <a href="bento.html">Bento</a>
+      <a href="market.html" aria-current="page">Market</a>
+      <button id="cart-btn" class="cart-btn">Cart (<span id="cart-count">0</span>)</button>
+    </nav>
+  </header>
+
+  <main class="market-page">
+    <section class="market-hero">
+      <h1>Market <span>超市</span></h1>
+    </section>
+
+    <nav class="aisle-nav" id="aisle-nav" aria-label="Aisles"></nav>
+
+    <div id="aisles"></div>
+  </main>
+
+  <aside id="card" class="card" hidden>
+    <button class="card-close" id="card-close" aria-label="Close">×</button>
+    <p class="card-kind" id="card-kind"></p>
+    <h2 id="card-name"></h2>
+    <p id="card-line"></p>
+    <p class="card-price" id="card-price"></p>
+    <button class="card-add" id="card-add">Add to cart</button>
+  </aside>
+
+  <footer class="page-footer">28-02 42nd Rd, Long Island City, NY 11101</footer>
+
+  <script src="aisles.js"></script>
+  <script src="art.js"></script>
+  <script src="cart.js"></script>
+  <script src="market.js"></script>
+</body>
+</html>

@@ -31,3 +31,4 @@ The homepage shelf: products drop, can be dragged and tossed, and a tap opens an
 - Visit the store: confirm the address (one listing says 34-02 42nd St), hours, real bento menu and best sellers; ask before taking photos.
 - Whether my "90% Asian LIC residents" estimate matches who actually shops there.
 - How the shelf feels on a real phone (touch).
+

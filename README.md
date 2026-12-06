@@ -1,6 +1,6 @@
 # Koufuku Happiness Shelf
 
-A website concept for **Koufuku Market**, a small East Asian grocery and bento shop at 28-02 42nd Rd, Long Island City, NY. The store has no website. This prototype is the homepage: a playful shelf where the store's popular products and bento boxes fall, stack, and can be dragged, tossed and tapped.
+A website concept for **Koufuku Market**, a small East Asian grocery and bento shop at 28-02 42nd Rd, Long Island City, NY. The store has no website. The site has a playful homepage shelf, a build-your-own Bento page and a Market page, all feeding one pickup cart.
 
 Final project for *Hello World: The Logic of Interaction*, SVA MFA Interaction Design, Fall 2026.
 
@@ -12,7 +12,8 @@ Mainly Asian residents of Long Island City who already shop at Koufuku (my estim
 
 - **Homepage (`index.html`)**: the playful shelf. Every product on it is today's deal.
 - **Bento (`bento.html`)**: build your own bento from today's dishes and pick it up in the store.
-- **Market**: planned.
+- **Cart (`cart.html`)**: review items, choose a pickup time (pickup only, no delivery), add a name, place the order, then follow its status: received → preparing → ready for pickup → picked up.
+- **Market (`market.html`)**: walk the aisles. One shelf per category (snacks, drinks, pantry, frozen, beauty, stationery, kitchen), price tags on the shelf edge, tap a product to add it to the cart.
 
 ## Core interaction (built)
 
@@ -44,9 +45,9 @@ Visitors choose a size, pick their dishes, a base and a drink or soup. A bento p
 | Info card | Built |
 | Bento opens to show its contents | Built (stand-in compartments, not the real dishes) |
 | Sale prices on the shelf | Built (sample prices) |
-| Bento page: today's dishes, small/large bowl builder | Built (sample menu and prices) |
-| Market section | Planned |
-| Cart, pickup time, place order | Built as a simulation: no payment, nothing sent to the store; the cart is stored only in this browser |
+| Bento page: today's dishes, small/large bowl builder, date and week strip | Built (sample menu and prices) |
+| Market page: aisles by category, shelf price tags, sale tags | Built (sample products and prices) |
+| Cart page: items, pickup-only time slots, name/phone, order status | Built as a simulation: no payment, nothing sent to the store, status moves at demo speed; cart and order are stored only in this browser |
 | Product illustrations | Built: drawn in code (`art.js`); bento contents are generic, not the store's real dishes |
 | Real product data and prices | Planned: names, prices and the sold-out item in `products.js` are sample data |
 
@@ -54,12 +55,14 @@ Visitors choose a size, pick their dishes, a base and a drink or soup. A bento p
 
 - **Ordinary case:** drag a snack onto the bento pile; it lands and stays.
 - **Edge case, thrown off-screen:** speed is capped so items don't pass through the walls; if one leaves the screen anyway, it drops back in from the top.
-- **Edge case, small screen / touch:** works at phone width; the info card moves to the bottom.
+- **Edge case, small screen / touch:** works at phone width with touch; phones get fewer products on the shelf so the pile fits.
 - **Edge case, bento rules:** dishes can't be picked before a size; once the bowl is full, the other dishes are disabled; switching from large to small drops the extra dish; "Add bento to cart" stays disabled and says what is missing until every step is done.
 - **Edge case, sold-out dish:** Salt & pepper shrimp is marked sold out in the sample menu and can't be picked.
 - **Edge case, sold out:** the Curry Bento is marked sold out in the sample data; its button is disabled and it can't be added.
-- **Edge case, no pickup time:** placing an order without a time shows "Please choose a pickup time first."
-- **Edge case, empty cart:** the cart shows a hint to tap something on the shelf.
+- **Edge case, pickup time:** slots start after the prep time (20 min with bento, 10 min without) and stop before closing; late at night the first slots are tomorrow morning (sample hours 10 AM–9 PM).
+- **Edge case, missing name / bad phone:** the order isn't placed and the page says what to fix.
+- **Edge case, empty cart:** the cart page links to the Bento and Market pages; the order button is disabled.
+- **Edge case, reload:** an order in progress is still shown after reloading the cart page.
 - **Accessibility:** the same products are listed as buttons for keyboard and screen-reader users; Esc closes the card.
 
 ## Where it runs
@@ -72,7 +75,8 @@ Everything runs in the visitor's browser: p5.js draws the canvas, Matter.js runs
 - **Interaction reference:** the homepage of [onecuriousdsouza.com](https://www.onecuriousdsouza.com/) by Ankita D'Souza (drag-to-reshelve product pile). No artwork or code was copied.
 - **Libraries:** [p5.js](https://p5js.org/) (LGPL-2.1), [Matter.js](https://brm.io/matter-js/) (MIT).
 - **Store information:** [NYC Tourism](https://www.nyctourism.com/articles/asian-culture-long-island-city/), [Atly](https://www.atly.com/location/KoufukuMarket). Snack names in the sample data come from NYC Tourism's description.
-- **AI use:** Claude (Anthropic) drafted the first version of the code and this README from my concept and reference. [Describe what you changed, tested and decided yourself.]
+- **AI use:** Claude (Anthropic) wrote the code and drew the illustrations in code from my ideas and feedback.
+- **Privacy:** the pickup name and phone stay in the visitor's own browser (localStorage); nothing is sent anywhere.
 - **Store:** this is a student concept project, not affiliated with or approved by Koufuku Market.
 
 ## Files
@@ -81,10 +85,14 @@ Everything runs in the visitor's browser: p5.js draws the canvas, Matter.js runs
 | --- | --- |
 | `index.html`, `sketch.js` | Homepage shelf: physics, dragging, product card |
 | `products.js` | Shelf products, sample regular and sale prices |
-| `art.js` | Product illustrations drawn in code |
+| `art.js` | Product illustrations drawn in code, plus a shape kit for Market products |
 | `bento.html`, `bento.js` | Bento page and the bowl builder |
 | `menu.js` | Today's sample menu: dishes, bowl sizes, bases, drinks |
 | `dish-art.js` | Top-down dish illustrations drawn in code |
-| `cart.js` | Cart shared by both pages (simulated checkout) |
+| `market.html`, `market.js` | Market page: aisles, product card |
+| `aisles.js` | Market products by aisle, sample prices |
+| `cart.js` | Cart shared by all pages, plus the quick-view drawer |
+| `cart.html`, `checkout.js` | Cart page: pickup time, details, order status (simulated) |
 | `style.css` | All styles |
 | `lib/` | p5.js and Matter.js |
+| `PROCESS.md` | Process record: decisions, user test, what's next |

@@ -445,6 +445,182 @@ function bentoLid(name, w, h) {
   return c;
 }
 
+// ---------- shape kit for the Market page ----------
+// Generic packages drawn from 3 colors: [light, dark, accent].
+
+function label(g, x, y, w, h, fill) { rrect(g, x, y, w, h, Math.min(w, h) * 0.18, fill); }
+
+const KIT = {
+  can(g, w, h, [a, b, c]) {
+    rrect(g, 0, h * 0.06, w, h * 0.94, w * 0.18, lin(g, 0, 0, w, 0, [b, a, b]));
+    ellipseFill(g, w / 2, h * 0.07, w / 2, h * 0.06, 0, lin(g, 0, 0, w, 0, ["#ced4da", "#f8f9fa", "#adb5bd"]));
+    label(g, 0, h * 0.4, w, h * 0.22, c);
+    sheen(g, 0, 0, w, h);
+  },
+  bottle(g, w, h, [a, b, c]) {
+    rrect(g, w * 0.3, 0, w * 0.4, h * 0.1, 3, c);
+    g.beginPath();
+    g.moveTo(w * 0.3, h * 0.1);
+    g.lineTo(w * 0.7, h * 0.1);
+    g.quadraticCurveTo(w, h * 0.2, w * 0.96, h * 0.34);
+    g.lineTo(w * 0.96, h * 0.96);
+    g.quadraticCurveTo(w * 0.96, h, w * 0.86, h);
+    g.lineTo(w * 0.14, h);
+    g.quadraticCurveTo(w * 0.04, h, w * 0.04, h * 0.96);
+    g.lineTo(w * 0.04, h * 0.34);
+    g.quadraticCurveTo(0, h * 0.2, w * 0.3, h * 0.1);
+    g.closePath();
+    g.fillStyle = lin(g, 0, 0, 0, h, [a, b]);
+    g.fill();
+    label(g, w * 0.04, h * 0.5, w * 0.92, h * 0.24, c);
+    sheen(g, 0, 0, w, h);
+  },
+  carton(g, w, h, [a, b, c]) {
+    g.beginPath();
+    g.moveTo(w * 0.05, h * 0.28);
+    g.lineTo(w * 0.5, h * 0.06);
+    g.lineTo(w * 0.95, h * 0.28);
+    g.lineTo(w * 0.95, h);
+    g.lineTo(w * 0.05, h);
+    g.closePath();
+    g.fillStyle = lin(g, 0, 0, 0, h, [a, b]);
+    g.fill();
+    rrect(g, w * 0.4, 0, w * 0.2, h * 0.1, 2, c);
+    ellipseFill(g, w * 0.5, h * 0.64, w * 0.26, h * 0.14, 0, c);
+    sheen(g, 0, 0, w, h);
+  },
+  jar(g, w, h, [a, b, c]) {
+    rrect(g, w * 0.1, 0, w * 0.8, h * 0.2, 6, lin(g, 0, 0, 0, h * 0.2, [c, "#b08900"]));
+    rrect(g, 0, h * 0.16, w, h * 0.84, w * 0.18, lin(g, 0, h * 0.16, 0, h, [a, b]));
+    label(g, w * 0.12, h * 0.42, w * 0.76, h * 0.34, "#fffaf0");
+    ellipseFill(g, w * 0.5, h * 0.59, w * 0.16, h * 0.08, 0, a);
+    sheen(g, 0, 0, w, h);
+  },
+  tub(g, w, h, [a, b, c]) {
+    g.beginPath();
+    g.moveTo(w * 0.02, h * 0.2);
+    g.lineTo(w * 0.98, h * 0.2);
+    g.lineTo(w * 0.9, h);
+    g.lineTo(w * 0.1, h);
+    g.closePath();
+    g.fillStyle = lin(g, 0, 0, 0, h, [a, b]);
+    g.fill();
+    rrect(g, 0, 0, w, h * 0.24, 6, lin(g, 0, 0, 0, h * 0.24, [c, b]));
+    label(g, w * 0.3, h * 0.44, w * 0.4, h * 0.34, "#fffaf0");
+    sheen(g, 0, 0, w, h);
+  },
+  box(g, w, h, [a, b, c]) {
+    rrect(g, 0, 0, w, h, Math.min(w, h) * 0.12, lin(g, 0, 0, 0, h, [a, b]));
+    label(g, w * 0.12, h * 0.3, w * 0.5, h * 0.4, c);
+    ellipseFill(g, w * 0.8, h * 0.5, Math.min(w, h) * 0.14, Math.min(w, h) * 0.14, 0, "#fffaf0");
+    sheen(g, 0, 0, w, h);
+  },
+  sack(g, w, h, [a, b, c]) {
+    g.beginPath();
+    g.moveTo(w * 0.12, 0);
+    g.lineTo(w * 0.88, 0);
+    g.quadraticCurveTo(w, h * 0.5, w * 0.96, h);
+    g.lineTo(w * 0.04, h);
+    g.quadraticCurveTo(0, h * 0.5, w * 0.12, 0);
+    g.closePath();
+    g.fillStyle = lin(g, 0, 0, 0, h, [a, b]);
+    g.fill();
+    label(g, w * 0.16, h * 0.34, w * 0.68, h * 0.36, c);
+    for (let i = 0; i < 3; i++) ellipseFill(g, w * (0.36 + i * 0.14), h * 0.52, w * 0.04, h * 0.02, 0.4, "#fffaf0");
+    sheen(g, 0, 0, w, h);
+  },
+  bag(g, w, h, [a, b, c]) {
+    bag(g, w, h, a, b);
+    ellipseFill(g, w * 0.5, h * 0.55, w * 0.28, h * 0.18, 0, c);
+    sheen(g, 0, 0, w, h);
+  },
+  packet(g, w, h, [a, b, c]) {
+    rrect(g, 0, 0, w, h, 8, lin(g, 0, 0, w, h, [a, b]));
+    ellipseFill(g, w * 0.5, h * 0.5, w * 0.28, h * 0.26, 0, c); // a face shape
+    ellipseFill(g, w * 0.4, h * 0.46, w * 0.05, h * 0.02, 0, b);
+    ellipseFill(g, w * 0.6, h * 0.46, w * 0.05, h * 0.02, 0, b);
+    sheen(g, 0, 0, w, h);
+  },
+  tube(g, w, h, [a, b, c]) {
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(w, 0);
+    g.lineTo(w * 0.8, h * 0.82);
+    g.lineTo(w * 0.2, h * 0.82);
+    g.closePath();
+    g.fillStyle = lin(g, 0, 0, 0, h, [a, b]);
+    g.fill();
+    rrect(g, w * 0.2, h * 0.8, w * 0.6, h * 0.2, 4, c); // cap
+    label(g, w * 0.2, h * 0.3, w * 0.6, h * 0.22, c);
+    sheen(g, 0, 0, w, h);
+  },
+  pump(g, w, h, [a, b, c]) {
+    rrect(g, w * 0.42, 0, w * 0.4, h * 0.06, 3, c);
+    rrect(g, w * 0.4, h * 0.04, w * 0.2, h * 0.16, 3, c);
+    rrect(g, 0, h * 0.18, w, h * 0.82, w * 0.22, lin(g, 0, h * 0.18, 0, h, [a, b]));
+    label(g, w * 0.14, h * 0.44, w * 0.72, h * 0.3, c);
+    sheen(g, 0, h * 0.18, w, h);
+  },
+  pen(g, w, h, [a, b, c]) {
+    rrect(g, 0, 0, w, h * 0.3, w * 0.4, lin(g, 0, 0, w, 0, [a, b]));
+    rrect(g, 0, h * 0.28, w, h * 0.72, w * 0.3, lin(g, 0, 0, w, 0, [c, "#dee2e6"]));
+    label(g, 0, h * 0.56, w, h * 0.12, b);
+  },
+  pens(g, w, h, colors) {
+    colors.forEach((col, i) => {
+      const x = w * (0.08 + i * 0.3);
+      rrect(g, x, h * 0.06 * (i % 2), w * 0.24, h * 0.9, w * 0.1, lin(g, x, 0, x + w * 0.24, 0, ["#ffffff", "#dee2e6"]));
+      rrect(g, x, h * 0.06 * (i % 2), w * 0.24, h * 0.22, w * 0.1, col); // cap
+      rrect(g, x + w * 0.08, h * 0.5, w * 0.08, h * 0.3, 2, col); // ink
+    });
+  },
+  notebook(g, w, h, [a, b, c]) {
+    rrect(g, 0, 0, w, h, 6, lin(g, 0, 0, w, h, [a, b]));
+    for (let i = 0; i < 6; i++) ellipseFill(g, w * 0.08, h * (0.12 + i * 0.15), w * 0.05, h * 0.025, 0, "#495057");
+    label(g, w * 0.3, h * 0.24, w * 0.56, h * 0.2, c);
+    sheen(g, 0, 0, w, h);
+  },
+  notes(g, w, h, colors) {
+    colors.forEach((col, i) => rrect(g, w * 0.04 + i * w * 0.08, h * 0.04 + i * h * 0.12, w * 0.76, h * 0.72, 4, col));
+    sheen(g, 0, 0, w, h);
+  },
+  bowl(g, w, h, [a, b, c]) {
+    g.beginPath();
+    g.moveTo(0, h * 0.12);
+    g.quadraticCurveTo(w * 0.04, h * 0.86, w * 0.3, h * 0.9);
+    g.lineTo(w * 0.7, h * 0.9);
+    g.quadraticCurveTo(w * 0.96, h * 0.86, w, h * 0.12);
+    g.closePath();
+    g.fillStyle = lin(g, 0, 0, 0, h, [a, c]);
+    g.fill();
+    rrect(g, w * 0.3, h * 0.86, w * 0.4, h * 0.14, 4, c); // foot
+    g.save();
+    g.globalCompositeOperation = "source-atop";
+    g.fillStyle = b;
+    g.fillRect(0, h * 0.32, w, h * 0.1); // blue band
+    for (let i = 0; i < 5; i++) ellipseFill(g, w * (0.16 + i * 0.17), h * 0.6, w * 0.035, h * 0.05, 0, b);
+    g.restore();
+    ellipseFill(g, w / 2, h * 0.12, w / 2, h * 0.08, 0, "#f1ece0");
+  },
+  chopsticks(g, w, h, [a, b, c]) {
+    rrect(g, w * 0.04, h * 0.1, w * 0.92, h * 0.22, h * 0.1, lin(g, 0, 0, w, 0, [a, b]));
+    rrect(g, w * 0.04, h * 0.42, w * 0.92, h * 0.22, h * 0.1, lin(g, 0, 0, w, 0, [a, b]));
+    rrect(g, w * 0.6, h * 0.62, w * 0.24, h * 0.36, 6, c); // rest
+  },
+  lunchbox(g, w, h, [a, b, c]) {
+    rrect(g, 0, h * 0.14, w, h * 0.86, 14, c);
+    rrect(g, 0, 0, w, h * 0.24, 8, lin(g, 0, 0, 0, h * 0.24, [a, b]));
+    rrect(g, w * 0.16, h * 0.16, w * 0.16, h * 0.18, 4, a);
+    rrect(g, w * 0.68, h * 0.16, w * 0.16, h * 0.18, 4, a);
+    sheen(g, 0, 0, w, h);
+  },
+  sponge(g, w, h, [a, b, c]) {
+    rrect(g, 0, 0, w, h * 0.62, 8, lin(g, 0, 0, 0, h * 0.62, ["#fff3bf", a]));
+    rrect(g, 0, h * 0.58, w, h * 0.42, 8, lin(g, 0, 0, 0, h, [b, c]));
+    for (let i = 0; i < 6; i++) ellipseFill(g, w * (0.14 + i * 0.14), h * (0.2 + (i % 2) * 0.16), 2.5, 2.5, 0, "rgba(176,137,0,0.4)");
+  },
+};
+
 // Fallback for any product without its own drawing
 function genericArt(g, w, h, product) {
   bag(g, w, h, product.color, "#2b1d14");
@@ -461,7 +637,8 @@ function makeArt(product, w, h) {
     };
   }
   const { c, g } = newCanvas(w, h);
-  (ART[product.name] || ((g, w, h) => genericArt(g, w, h, product)))(g, w, h);
+  if (product.shape && KIT[product.shape]) KIT[product.shape](g, w, h, product.colors);
+  else (ART[product.name] || ((g, w, h) => genericArt(g, w, h, product)))(g, w, h);
   grain(g, w, h);
   return { still: c };
 }

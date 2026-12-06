@@ -6,10 +6,37 @@ const state = { size: null, dishes: [], base: null, drink: null };
 const $ = id => document.getElementById(id);
 const money = KoufukuCart.money;
 
-// Today's date, so the menu reads as "today's"
-$("today-date").textContent = new Date().toLocaleDateString("en-US", {
+// ---------- today's date ----------
+// The menu changes every day, so the date is the first thing on the page.
+const today = new Date();
+const ZH_WEEK = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+$("today-date").textContent = "Menu for " + today.toLocaleDateString("en-US", {
   weekday: "long", month: "long", day: "numeric",
 });
+$("cal-month").textContent = today.toLocaleDateString("en-US", { month: "short" }).toUpperCase();
+$("cal-day").textContent = today.getDate();
+$("cal-week").textContent = ZH_WEEK[today.getDay()];
+
+// This week, Monday to Sunday: past days are done, later days' menus
+// are posted that morning, today is the one you can order from.
+function renderWeek() {
+  const week = $("week");
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    const diff = Math.round((d.setHours(0, 0, 0, 0) - new Date(today).setHours(0, 0, 0, 0)) / 864e5);
+    const li = document.createElement("li");
+    li.className = diff === 0 ? "today" : diff < 0 ? "past" : "later";
+    const note = diff === 0 ? "Today's menu" : diff < 0 ? "Past" : "Posted that morning";
+    li.innerHTML = `<span class="wd">${d.toLocaleDateString("en-US", { weekday: "short" })}</span>
+      <strong>${d.getDate()}</strong><small>${note}</small>`;
+    if (diff === 0) li.setAttribute("aria-current", "date");
+    week.appendChild(li);
+  }
+}
+renderWeek();
 
 // ---------- step 1: size ----------
 function renderSizes() {
@@ -183,6 +210,7 @@ $("bento-add").addEventListener("click", () => {
     name: `${size.label} bento`,
     price: size.price,
     detail: `${dishes} · ${state.base} · ${state.drink}`,
+    look: { dishes: [...state.dishes], base: DishArt.baseKey(state.base) },
   });
   // Start fresh for the next bento, keeping the size
   state.dishes = [];

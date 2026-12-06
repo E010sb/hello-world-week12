@@ -34,7 +34,10 @@ function setup() {
   document.getElementById("card-close").addEventListener("click", hideCard);
   document.getElementById("card-add").addEventListener("click", () => {
     const p = currentProduct;
-    if (p && !p.soldOut) KoufukuCart.add({ id: "shelf:" + p.name, name: p.name, price: p.sale, detail: "Sale item" });
+    if (p && !p.soldOut) KoufukuCart.add({
+      id: "shelf:" + p.name, name: p.name, price: p.sale, detail: "Today's deal",
+      look: { name: p.name, kind: p.kind, color: p.color, w: p.w, h: p.h }, // to draw it on the cart page
+    });
   });
   document.addEventListener("koufuku:cart-open", hideCard);
   document.addEventListener("keydown", e => { if (e.key === "Escape") hideCard(); });

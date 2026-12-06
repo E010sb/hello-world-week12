@@ -1,96 +1,90 @@
-// cart.js: one cart shared by every page (homepage shelf + Bento page).
-// SIMULATED checkout: no payment is taken and nothing is sent to the store.
-// The cart is saved in this browser (localStorage) so it survives moving
-// between pages; it never leaves the visitor's computer.
+// cart.js: one cart shared by every page.
+// Pages add items with KoufukuCart.add(); the Cart button opens a quick
+// view (a drawer) with a link to the full checkout page, cart.html.
+// SIMULATED: the cart and orders are saved only in this browser
+// (localStorage). Nothing is sent to the store and nothing is charged.
 
 const KoufukuCart = (() => {
   const KEY = "koufuku-cart-v1";
-  let lines = load(); // [{ id, name, detail, price, qty }]
+  let lines = load(KEY, []); // [{ id, name, detail, price, qty, look }]
+  const listeners = [];
 
-  function load() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
+  function load(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
   }
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(lines)); } catch { /* private mode: cart still works on this page */ }
+  function store(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode: still works on this page */ }
+  }
+  function changed() {
+    store(KEY, lines);
+    updateCount();
+    listeners.forEach(fn => fn(lines));
   }
 
   const money = n => `$${n.toFixed(2)}`;
   const $ = id => document.getElementById(id);
+  const onCartPage = document.body.dataset.page === "cart";
 
-  // The cart panel and toast are added to every page from here
-  function inject() {
-    document.body.insertAdjacentHTML("beforeend", `
-      <aside id="cart" class="card cart" hidden aria-label="Your pickup order">
-        <button class="card-close" id="cart-close" aria-label="Close cart">×</button>
-        <p class="card-kind">Order online · pick up in store</p>
-        <h2>Your pickup order</h2>
-        <p id="cart-empty">Your cart is empty. Pick something from the shelf or build a bento.</p>
-        <ul id="cart-lines" class="cart-lines"></ul>
-        <div id="cart-checkout">
-          <p class="cart-total">Total <span id="cart-total">$0.00</span></p>
-          <label for="pickup-time">Pickup time (sample times)</label>
-          <select id="pickup-time">
-            <option value="">Choose a time</option>
-            <option>Today 12:00 PM</option>
-            <option>Today 12:30 PM</option>
-            <option>Today 1:00 PM</option>
-            <option>Today 6:00 PM</option>
-          </select>
-          <p id="cart-msg" class="cart-msg" role="status"></p>
-          <button class="card-add" id="place-order">Place pickup order</button>
-          <p class="cart-note">Simulated checkout: no payment is taken and nothing is sent to the store.</p>
-        </div>
-        <p id="cart-done" class="cart-done" hidden></p>
-      </aside>
-      <p id="toast" class="toast" role="status" hidden></p>`);
-    $("cart-btn").addEventListener("click", open);
-    $("cart-close").addEventListener("click", close);
-    $("place-order").addEventListener("click", placeOrder);
-    document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
-    updateCount();
-  }
-
+  // ---------- public API ----------
   function add(item) {
     const line = lines.find(l => l.id === item.id);
     if (line) line.qty += 1;
     else lines.push({ ...item, qty: 1 });
-    save();
-    updateCount();
+    changed();
     toast(`Added ${item.name}`);
   }
-
   function changeQty(id, delta) {
     const line = lines.find(l => l.id === id);
     if (!line) return;
     line.qty += delta;
     if (line.qty <= 0) lines = lines.filter(l => l !== line);
-    save();
-    updateCount();
-    render();
+    changed();
   }
+  function remove(id) {
+    lines = lines.filter(l => l.id !== id);
+    changed();
+  }
+  function clear() {
+    lines = [];
+    changed();
+  }
+  const getLines = () => lines;
+  const total = () => lines.reduce((n, l) => n + l.price * l.qty, 0);
+  const onChange = fn => listeners.push(fn);
 
-  function updateCount() {
-    $("cart-count").textContent = lines.reduce((n, l) => n + l.qty, 0);
+  // ---------- quick view drawer (every page except the cart page) ----------
+  function inject() {
+    document.body.insertAdjacentHTML("beforeend", `
+      <aside id="cart" class="card cart" hidden aria-label="Your cart">
+        <button class="card-close" id="cart-close" aria-label="Close cart">×</button>
+        <p class="card-kind">Pickup only · 到店自取</p>
+        <h2>Your cart</h2>
+        <p id="cart-empty">Your cart is empty. Pick something from the shelf or build a bento.</p>
+        <ul id="cart-lines" class="cart-lines"></ul>
+        <div id="cart-checkout">
+          <p class="cart-total">Total <span id="cart-total">$0.00</span></p>
+          <a class="card-add as-link" href="cart.html">Checkout · choose pickup time</a>
+        </div>
+      </aside>
+      <p id="toast" class="toast" role="status" hidden></p>`);
+    $("cart-close").addEventListener("click", close);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    onChange(() => { if (!$("cart").hidden) renderDrawer(); });
   }
 
   function open() {
     document.dispatchEvent(new Event("koufuku:cart-open")); // pages close their own popups
-    $("cart-done").hidden = true;
-    $("cart-msg").textContent = "";
-    render();
+    renderDrawer();
     $("cart").hidden = false;
   }
-
   function close() {
-    $("cart").hidden = true;
+    if ($("cart")) $("cart").hidden = true;
   }
 
-  function render() {
+  function renderDrawer() {
     const ul = $("cart-lines");
     ul.innerHTML = "";
-    let total = 0;
     for (const line of lines) {
-      total += line.price * line.qty;
       const li = document.createElement("li");
       const text = document.createElement("span");
       text.className = "name";
@@ -111,39 +105,34 @@ const KoufukuCart = (() => {
       li.append(text, minus, plus);
       ul.appendChild(li);
     }
-    const empty = lines.length === 0;
-    $("cart-empty").hidden = !empty;
-    $("cart-checkout").hidden = empty;
-    $("cart-total").textContent = money(total);
+    $("cart-empty").hidden = lines.length > 0;
+    $("cart-checkout").hidden = lines.length === 0;
+    $("cart-total").textContent = money(total());
   }
 
-  function placeOrder() {
-    const time = $("pickup-time").value;
-    if (lines.length === 0) return;
-    if (!time) { // edge case: no pickup time chosen
-      $("cart-msg").textContent = "Please choose a pickup time first.";
-      return;
-    }
-    $("cart-msg").textContent = "";
-    lines = [];
-    save();
-    updateCount();
-    render();
-    $("cart-empty").hidden = true;
-    $("cart-done").textContent = `Order placed for ${time} (simulated: nothing was sent and nothing was charged).`;
-    $("cart-done").hidden = false;
-    $("pickup-time").value = "";
+  function updateCount() {
+    const el = $("cart-count");
+    if (el) el.textContent = lines.reduce((n, l) => n + l.qty, 0);
   }
 
   let toastTimer = null;
   function toast(text) {
-    const t = $("toast");
+    let t = $("toast");
+    if (!t) {
+      document.body.insertAdjacentHTML("beforeend", `<p id="toast" class="toast" role="status" hidden></p>`);
+      t = $("toast");
+    }
     t.textContent = text;
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (t.hidden = true), 1600);
+    toastTimer = setTimeout(() => (t.hidden = true), 1800);
   }
 
-  inject();
-  return { add, open, close, toast, money };
+  if (!onCartPage) {
+    inject();
+    $("cart-btn").addEventListener("click", open);
+  }
+  updateCount();
+
+  return { add, changeQty, remove, clear, getLines, total, onChange, open, close, toast, money };
 })();

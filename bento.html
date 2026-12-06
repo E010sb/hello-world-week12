@@ -11,18 +11,25 @@
     <a class="logo" href="index.html">Koufuku 幸福</a>
     <nav>
       <a href="bento.html" aria-current="page">Bento</a>
-      <a href="#" aria-disabled="true" class="soon" title="Coming soon">Market</a>
+      <a href="market.html">Market</a>
       <button id="cart-btn" class="cart-btn">Cart (<span id="cart-count">0</span>)</button>
     </nav>
   </header>
 
   <main class="bento-page">
     <section class="bento-hero">
-      <p class="eyebrow" id="today-date">Today</p>
-      <h1>Today's Bento <span>今日盒饭</span></h1>
-      <p>Our dishes change every day. Pick yours, then pick it up in the store.</p>
-      <p class="sample-note">Sample menu and prices for this prototype.</p>
+      <div class="calendar" id="calendar" aria-hidden="true">
+        <span class="cal-month" id="cal-month"></span>
+        <span class="cal-day" id="cal-day"></span>
+        <span class="cal-week" id="cal-week"></span>
+      </div>
+      <div>
+        <p class="eyebrow" id="today-date">Today</p>
+        <h1>Today's Bento <span>今日盒饭</span></h1>
+      </div>
     </section>
+
+    <ol class="week" id="week" aria-label="This week's menus"></ol>
 
     <div class="builder">
       <div class="builder-steps">
