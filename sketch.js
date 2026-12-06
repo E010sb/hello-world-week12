@@ -154,7 +154,7 @@ function mousePressed(event) {
   // Ignore clicks on the card, cart and menu that sit on top of the shelf
   if (event && event.target && event.target.tagName !== "CANVAS") return;
   const it = itemAt(mouseX, mouseY);
-  if (!it) return;
+  if (!it) { hideCard(); return; } // tapping the empty background closes the card
   const local = Matter.Vector.rotate(
     { x: mouseX - it.body.position.x, y: mouseY - it.body.position.y },
     -it.body.angle
@@ -174,9 +174,15 @@ function mousePressed(event) {
 
 function mouseDragged() {
   if (!grab) return;
-  if (!hasDragged && dist(mouseX, mouseY, grab.startX, grab.startY) > TAP_MOVE) {
-    hasDragged = true;
-    document.getElementById("hint").classList.add("gone");
+  // The first time this press moves far enough, it's a drag, not a tap:
+  // close any open card so it doesn't stay behind while you play with the shelf.
+  if (!grab.dragging && dist(mouseX, mouseY, grab.startX, grab.startY) > TAP_MOVE) {
+    grab.dragging = true;
+    hideCard();
+    if (!hasDragged) {
+      hasDragged = true;
+      document.getElementById("hint").classList.add("gone");
+    }
   }
   return false;
 }
