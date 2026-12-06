@@ -7,8 +7,8 @@ html, body {
   background: radial-gradient(ellipse at 50% 110%, #4a50e8 0%, #2a2db8 45%, #15166b 100%);
   color: #fff6d6;
   font-family: "Helvetica Neue", Arial, sans-serif;
-  overflow: hidden;
 }
+body.home { overflow: hidden; } /* the shelf fills the screen; other pages scroll */
 
 .topbar {
   position: fixed;
@@ -19,14 +19,15 @@ html, body {
   padding: 16px 24px;
   z-index: 3;
 }
-.logo { font-weight: 700; letter-spacing: 0.02em; }
+.logo { font-weight: 700; letter-spacing: 0.02em; color: inherit; text-decoration: none; }
 .topbar nav a {
   margin-left: 20px;
   color: inherit;
   text-decoration: none;
-  opacity: 0.55;
-  cursor: not-allowed;
+  font-weight: 600;
 }
+.topbar nav a.soon { opacity: 0.5; cursor: not-allowed; font-weight: 400; }
+.topbar nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
 
 .wordmark {
   position: fixed;
@@ -143,3 +144,14 @@ html, body {
   .card { right: 24px; }
   .hint { white-space: nowrap; font-size: 12px; }
 }
+
+/* ---------- sale price on the product card ---------- */
+.card-price { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.sale-badge {
+  padding: 3px 8px; border-radius: 6px;
+  background: #e03131; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
+}
+.card-price .was { opacity: 0.55; font-size: 16px; }
+.card-price .now { color: #e03131; font-size: 26px; font-weight: 800; }
+.cart-lines small { display: block; font-size: 12px; opacity: 0.7; margin-top: 2px; }
+.card-link { display: inline-block; margin: 0 0 12px; color: #2a2db8; font-weight: 700; }
