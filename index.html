@@ -13,7 +13,7 @@
       <!-- Planned, not built yet -->
       <a href="#" aria-disabled="true" title="Coming soon">Bento</a>
       <a href="#" aria-disabled="true" title="Coming soon">Market</a>
-      <a href="#" aria-disabled="true" title="Coming soon">Cart (0)</a>
+      <button id="cart-btn" class="cart-btn">Cart (<span id="cart-count">0</span>)</button>
     </nav>
   </header>
 
@@ -28,8 +28,33 @@
       <p class="card-kind" id="card-kind"></p>
       <h2 id="card-name"></h2>
       <p id="card-line"></p>
-      <button class="card-add" disabled>Add to cart · coming soon</button>
+      <button class="card-add" id="card-add">Add to cart</button>
     </aside>
+
+    <aside id="cart" class="card cart" hidden aria-label="Your pickup order">
+      <button class="card-close" id="cart-close" aria-label="Close cart">×</button>
+      <p class="card-kind">Order online · pick up in store</p>
+      <h2>Your pickup order</h2>
+      <p id="cart-empty">Your cart is empty. Tap something on the shelf to add it.</p>
+      <ul id="cart-lines" class="cart-lines"></ul>
+      <div id="cart-checkout">
+        <p class="cart-total">Total <span id="cart-total">$0.00</span></p>
+        <label for="pickup-time">Pickup time (sample times)</label>
+        <select id="pickup-time">
+          <option value="">Choose a time</option>
+          <option>Today 12:00 PM</option>
+          <option>Today 12:30 PM</option>
+          <option>Today 1:00 PM</option>
+          <option>Today 6:00 PM</option>
+        </select>
+        <p id="cart-msg" class="cart-msg" role="status"></p>
+        <button class="card-add" id="place-order">Place pickup order</button>
+        <p class="cart-note">Simulated checkout: no payment is taken and nothing is sent to the store.</p>
+      </div>
+      <p id="cart-done" class="cart-done" hidden></p>
+    </aside>
+
+    <p id="toast" class="toast" role="status" hidden></p>
 
     <!-- Same products as a plain list, for keyboard and screen-reader users -->
     <section class="sr-only" aria-label="Product list">

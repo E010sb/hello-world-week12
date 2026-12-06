@@ -12,7 +12,8 @@ Mainly Asian residents of Long Island City who already shop at Koufuku (my estim
 
 1. Products drop onto the shelf one by one.
 2. Drag a product to pick it up; release to drop or toss it. Bento boxes are heavier and bounce less than snacks.
-3. Tap a product to open an info card with its name and a short line.
+3. Tap a product to open an info card with its name and a short line. Tapping a bento box also lifts its lid to show what's inside (generic stand-in compartments).
+4. Add items to the cart, choose a pickup time and place a **simulated** pickup order.
 
 ## How to run
 
@@ -25,22 +26,26 @@ Mainly Asian residents of Long Island City who already shop at Koufuku (my estim
 | --- | --- |
 | Homepage shelf: drop, drag, toss, tap | Built |
 | Info card | Built |
+| Bento opens to show its contents | Built (stand-in compartments, not the real dishes) |
 | Bento section | Planned |
 | Market section | Planned |
-| Cart, order online, pick up in store | Planned (class version will use a simulated checkout, no real payment) |
+| Cart, pickup time, place order | Built as a simulation: no payment, nothing sent to the store, cart empties on reload |
 | Real product illustrations | Planned: colored rectangles are stand-ins |
-| Real product data | Planned: `products.js` is sample data |
+| Real product data and prices | Planned: names, prices and the sold-out item in `products.js` are sample data |
 
 ## Checks
 
 - **Ordinary case:** drag a snack onto the bento pile; it lands and stays.
 - **Edge case, thrown off-screen:** speed is capped so items don't pass through the walls; if one leaves the screen anyway, it drops back in from the top.
 - **Edge case, small screen / touch:** works at phone width; the info card moves to the bottom.
+- **Edge case, sold out:** the Curry Bento is marked sold out in the sample data; its button is disabled and it can't be added.
+- **Edge case, no pickup time:** placing an order without a time shows "Please choose a pickup time first."
+- **Edge case, empty cart:** the cart shows a hint to tap something on the shelf.
 - **Accessibility:** the same products are listed as buttons for keyboard and screen-reader users; Esc closes the card.
 
 ## Where it runs
 
-Everything runs in the visitor's browser: p5.js draws the canvas, Matter.js runs the physics, and product data is a local file. There is no server logic and no AI model running while someone uses the site. Hosting on GitHub Pages is planned.
+Everything runs in the visitor's browser: p5.js draws the canvas, Matter.js runs the physics, product data is a local file, and the cart is kept in memory in the open tab. There is no server logic and no AI model running while someone uses the site. Hosting on GitHub Pages is planned.
 
 ## Credits
 
