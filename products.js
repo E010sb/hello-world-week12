@@ -15,4 +15,8 @@ const PRODUCTS = [
   { name: "Spicy Shrimp Chips",  kind: "snack", line: "Crunchy shrimp chips with a kick.",                color: "#d35400", w: 110, h: 150 },
   { name: "Sriracha Popcorn",    kind: "snack", line: "Popcorn with sriracha heat.",                      color: "#b03a2e", w: 100, h: 140 },
   { name: "Melon Soda",          kind: "snack", line: "Placeholder drink: check what sells best.",        color: "#27ae60", w: 50,  h: 150 },
+  { name: "Onigiri",             kind: "snack", line: "Placeholder: check which rice balls they carry.",  color: "#34495e", w: 90,  h: 80 },
+  { name: "Pocky",               kind: "snack", line: "Placeholder: check flavors in store.",            color: "#c0392b", w: 45,  h: 140 },
+  { name: "Yakult",              kind: "snack", line: "Placeholder drink: check in store.",              color: "#e84393", w: 40,  h: 80 },
+  { name: "Cup Ramen",           kind: "snack", line: "Placeholder: check which brands they carry.",     color: "#b7791f", w: 90,  h: 100 },
 ];

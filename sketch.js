@@ -34,7 +34,8 @@ function setup() {
 }
 
 function scaleFactor() {
-  return constrain(width / 1280, 0.55, 1);
+  // Bigger than before so the pile fills more of the screen
+  return constrain(width / 1100, 0.55, 1.25);
 }
 
 function buildWalls() {
@@ -105,15 +106,23 @@ function drawItem({ body, product, w, h }) {
 
   textAlign(CENTER, CENTER);
   textStyle(BOLD);
-  textSize(constrain(min(w, h) * 0.16, 9, 15));
+  textSize(constrain(min(w, h) * 0.16, 9, 17));
   const label = product.name;
-  if (h > w * 1.3) {
-    rotate(-HALF_PI); // tall packages get sideways text
-    text(label, 0, 0, h * 0.9, w * 0.9);
-  } else {
-    text(label, 0, product.kind === "bento" ? h / 8 : 0, w * 0.85, h * 0.8);
-  }
+  const tall = h > w * 1.3; // tall packages get sideways text
+  const textY = !tall && product.kind === "bento" ? h / 8 : 0;
+  translate(0, textY);
+  if (tall) rotate(-HALF_PI);
+  // Never draw a label upside down: if the item has turned past 90°,
+  // spin the text half a turn so it still reads from left to right.
+  if (isUpsideDown(body.angle + (tall ? -HALF_PI : 0))) rotate(PI);
+  if (tall) text(label, 0, 0, h * 0.9, w * 0.9);
+  else text(label, 0, 0, w * 0.85, h * 0.8);
   pop();
+}
+
+function isUpsideDown(angle) {
+  const a = Math.atan2(Math.sin(angle), Math.cos(angle)); // wrap to -PI..PI
+  return Math.abs(a) > HALF_PI;
 }
 
 // ---------- dragging and tapping ----------
