@@ -107,7 +107,7 @@ function renderTray() {
   const base = document.createElement("div");
   base.className = "slot base" + (state.base ? " filled" : "");
   if (state.base) {
-    base.style.backgroundImage = `url(${DishArt.dishImage(DishArt.baseKey(state.base))})`;
+    base.style.backgroundImage = `url(${DishArt.fillImage(DishArt.baseKey(state.base))})`;
     base.innerHTML = `<span>${state.base.split(" ").slice(0, -1).join(" ")}</span>`;
   } else {
     base.textContent = "rice / noodles";
@@ -119,7 +119,7 @@ function renderTray() {
     const slot = document.createElement("div");
     slot.className = "slot dish-slot" + (d ? " filled" : "");
     if (d) {
-      slot.style.backgroundImage = `url(${DishArt.dishImage(d.id)})`;
+      slot.style.backgroundImage = `url(${DishArt.fillImage(d.id)})`;
       slot.innerHTML = `<span>${d.en}</span>`;
     } else {
       slot.textContent = "dish " + (i + 1);

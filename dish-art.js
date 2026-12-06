@@ -7,6 +7,9 @@
 const DishArt = (() => {
   const SIZE = 200; // drawn at 200px, shown smaller so it stays sharp
   const cache = {};
+  // fill = true: no plate, food covers the whole square (for the bento tray)
+  let fill = false;
+  const FILL_ZOOM = 1.8; // food is drawn this much bigger in a compartment
 
   // Same "random" layout every time for the same dish
   function seeded(str) {
@@ -72,6 +75,14 @@ const DishArt = (() => {
   // n points spread inside the food circle
   function spots(rand, n, radius = FOOD) {
     const pts = [];
+    if (fill) {
+      // spread over the whole (zoomed-in) square, with enough pieces to leave no gaps
+      const half = C / FILL_ZOOM + 8;
+      for (let i = 0; i < Math.round(n * 1.3); i++) {
+        pts.push([C + (rand() * 2 - 1) * half, C + (rand() * 2 - 1) * half, rand() * Math.PI]);
+      }
+      return pts;
+    }
     for (let i = 0; i < n; i++) {
       const a = rand() * Math.PI * 2;
       const r = Math.sqrt(rand()) * radius;
@@ -95,6 +106,7 @@ const DishArt = (() => {
     }
   }
   function sauce(g, color, r = FOOD + 8) {
+    if (fill) { g.fillStyle = color; g.fillRect(0, 0, SIZE, SIZE); return; }
     blob(g, C, C, r, r * 0.92, 0.3, color);
   }
 
@@ -131,9 +143,10 @@ const DishArt = (() => {
     },
     m5(g, rand) { // teriyaki chicken: sliced fillet in a row
       sauce(g, "rgba(122,58,14,0.35)", 50);
-      for (let i = -2; i <= 2; i++) {
-        rect(g, C + i * 17, C, 15, 70, 0.15, 6, "#c97b28");
-        rect(g, C + i * 17 + 2, C, 5, 62, 0.15, 3, "#7a3a0e"); // grill mark / glaze
+      const n = fill ? 3 : 2, len = fill ? SIZE : 70;
+      for (let i = -n; i <= n; i++) {
+        rect(g, C + i * 17, C, 15, len, 0.15, 6, "#c97b28");
+        rect(g, C + i * 17 + 2, C, 5, len - 8, 0.15, 3, "#7a3a0e"); // grill mark / glaze
       }
       sesame(g, rand, 16);
       scallions(g, rand, 5);
@@ -252,13 +265,16 @@ const DishArt = (() => {
 
     // ---- bases
     rice(g, rand) {
-      blob(g, C, C, FOOD + 4, FOOD, 0, "#ffffff");
-      for (const [x, y, a] of spots(rand, 90)) blob(g, x, y, 4, 2, a, "#eee9dd");
-      blob(g, C + 8, C - 6, 7, 7, 0, "#c92a2a"); // pickled plum
+      if (fill) { g.fillStyle = "#ffffff"; g.fillRect(0, 0, SIZE, SIZE); }
+      else blob(g, C, C, FOOD + 4, FOOD, 0, "#ffffff");
+      // many small grains in a compartment, fewer bigger ones on a plate
+      const grains = fill ? 260 : 90, gw = fill ? 2.6 : 4, gh = fill ? 1.3 : 2;
+      for (const [x, y, a] of spots(rand, grains)) blob(g, x, y, gw, gh, a, "#ebe5d6");
+      blob(g, C + 8, C - 6, fill ? 4 : 7, fill ? 4 : 7, 0, "#c92a2a"); // pickled plum
     },
     friedNoodles(g, rand) {
-      for (let i = 0; i < 26; i++) {
-        const r = 10 + rand() * 42;
+      for (let i = 0; i < (fill ? 40 : 26); i++) {
+        const r = 10 + rand() * (fill ? 70 : 42);
         const s = rand() * Math.PI * 2;
         g.lineWidth = 4;
         g.strokeStyle = i % 2 ? "#e8a33d" : "#c97b28";
@@ -271,8 +287,8 @@ const DishArt = (() => {
     },
     noodles(g, rand) {
       sauce(g, "#f4d8a6");
-      for (let i = 0; i < 28; i++) {
-        const r = 8 + rand() * 44;
+      for (let i = 0; i < (fill ? 40 : 28); i++) {
+        const r = 8 + rand() * (fill ? 70 : 44);
         const s = rand() * Math.PI * 2;
         g.lineWidth = 3.5;
         g.strokeStyle = i % 2 ? "#fff3d6" : "#f6e2b3";
@@ -287,27 +303,43 @@ const DishArt = (() => {
   // Plate rim colors, so neighbouring dishes don't all look the same
   const RIMS = ["#4c6ef5", "#f4c84a", "#e64980", "#20c997", "#fd7e14"];
 
-  function draw(key) {
+  // What's under the food when it fills a bento compartment
+  const BED = {
+    m1: "#b5532a", m2: "#e3a56b", m3: "#f08c3c", m4: "#8a5a3a", m5: "#a85d24", m6: "#f6c08a",
+    m7: "#c92a2a", m8: "#9a5320", v1: "#5fb35f", v2: "#4f9a4f", v3: "#f7c948", v4: "#6f9e3a",
+    v5: "#b55a8a", v6: "#f2cf6b", v7: "#efe3c8", v8: "#e2c896",
+    rice: "#ffffff", friedNoodles: "#d99a45", noodles: "#f4d8a6",
+  };
+
+  function draw(key, asFill) {
     const c = document.createElement("canvas");
     c.width = c.height = SIZE;
     const g = c.getContext("2d");
     const rand = seeded(key);
-    // shadow, plate, rim
-    blob(g, C + 6, C + 8, 88, 88, 0, "rgba(10,12,60,0.35)");
-    blob(g, C, C, 88, 88, 0, "#fbf8f1");
-    g.lineWidth = 4;
-    g.strokeStyle = RIMS[Math.floor(rand() * RIMS.length)];
-    g.beginPath();
-    g.arc(C, C, 80, 0, Math.PI * 2);
-    g.stroke();
-    blob(g, C, C, 72, 72, 0, "#f3eee2");
-    // food is drawn a bit larger than its layout so the plate looks full
+    fill = asFill;
+    if (fill) {
+      g.fillStyle = BED[key] || "#e9dcc4";
+      g.fillRect(0, 0, SIZE, SIZE);
+    } else {
+      // shadow, plate, rim
+      blob(g, C + 6, C + 8, 88, 88, 0, "rgba(10,12,60,0.35)");
+      blob(g, C, C, 88, 88, 0, "#fbf8f1");
+      g.lineWidth = 4;
+      g.strokeStyle = RIMS[Math.floor(rand() * RIMS.length)];
+      g.beginPath();
+      g.arc(C, C, 80, 0, Math.PI * 2);
+      g.stroke();
+      blob(g, C, C, 72, 72, 0, "#f3eee2");
+    }
+    // food is drawn a bit larger than its layout so it looks full
     g.save();
+    const zoom = fill ? FILL_ZOOM : 1.3;
     g.translate(C, C);
-    g.scale(1.3, 1.3);
+    g.scale(zoom, zoom);
     g.translate(-C, -C);
     (FOODS[key] || FOODS.rice)(g, rand);
     g.restore();
+    fill = false;
     // grain over everything drawn
     g.globalCompositeOperation = "source-atop";
     g.fillStyle = g.createPattern(grainTile, "repeat");
@@ -315,8 +347,13 @@ const DishArt = (() => {
     return c.toDataURL("image/png");
   }
 
+  // On a plate (menu cards) or filling a compartment (the bento tray)
   function dishImage(key) {
-    return cache[key] || (cache[key] = draw(key));
+    return cache[key] || (cache[key] = draw(key, false));
+  }
+  function fillImage(key) {
+    const k = "fill:" + key;
+    return cache[k] || (cache[k] = draw(key, true));
   }
 
   // "Rice 米饭" → rice, "Fried noodles 炒面" → friedNoodles, "Noodles 面条" → noodles
@@ -326,5 +363,5 @@ const DishArt = (() => {
     return "noodles";
   }
 
-  return { dishImage, baseKey };
+  return { dishImage, fillImage, baseKey };
 })();
