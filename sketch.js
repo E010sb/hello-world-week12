@@ -30,8 +30,7 @@ function setup() {
 
   buildProductList();
   document.getElementById("card-close").addEventListener("click", hideCard);
-  setupCart();
-  document.addEventListener("keydown", e => { if (e.key === "Escape") { hideCard(); closeCart(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hideCard(); });
 }
 
 function scaleFactor() {
@@ -167,9 +166,7 @@ function itemAt(x, y) {
   return items.filter(i => found.includes(i.body)).pop();
 }
 
-function mousePressed(event) {
-  // Ignore clicks on the card, cart and menu that sit on top of the shelf
-  if (event && event.target && event.target.tagName !== "CANVAS") return;
+function mousePressed() {
   const it = itemAt(mouseX, mouseY);
   if (!it) return;
   const local = Matter.Vector.rotate(
@@ -253,16 +250,6 @@ function openItem(it) {
 }
 
 function showCard(product) {
-  currentProduct = product;
-  document.getElementById("cart").hidden = true;
-  const add = document.getElementById("card-add");
-  if (product.soldOut) {
-    add.disabled = true;
-    add.textContent = "Sold out today (sample)";
-  } else {
-    add.disabled = false;
-    add.textContent = `Add to cart · $${product.price.toFixed(2)}`;
-  }
   document.getElementById("card-kind").textContent =
     product.kind === "bento" ? "Bento · goes to Bento section (planned)" : "Market · goes to Market section (planned)";
   document.getElementById("card-name").textContent = product.name;
@@ -288,111 +275,4 @@ function buildProductList() {
     li.appendChild(btn);
     ul.appendChild(li);
   }
-}
-
-// ---------- cart: order online, pick up in store ----------
-// SIMULATED: the cart lives only in this browser tab. No payment is taken,
-// nothing is sent to the store, and a page reload empties it.
-
-let currentProduct = null;
-const cart = new Map(); // product name -> { product, qty }
-
-function setupCart() {
-  document.getElementById("card-add").addEventListener("click", () => {
-    if (currentProduct) addToCart(currentProduct);
-  });
-  document.getElementById("cart-btn").addEventListener("click", openCart);
-  document.getElementById("cart-close").addEventListener("click", closeCart);
-  document.getElementById("place-order").addEventListener("click", placeOrder);
-}
-
-function addToCart(product) {
-  if (product.soldOut) return; // edge case: can't add a sold-out item
-  const line = cart.get(product.name) || { product, qty: 0 };
-  line.qty += 1;
-  cart.set(product.name, line);
-  updateCartCount();
-  showToast(`Added ${product.name}`);
-}
-
-function changeQty(name, delta) {
-  const line = cart.get(name);
-  if (!line) return;
-  line.qty += delta;
-  if (line.qty <= 0) cart.delete(name);
-  updateCartCount();
-  renderCart();
-}
-
-function updateCartCount() {
-  let n = 0;
-  for (const { qty } of cart.values()) n += qty;
-  document.getElementById("cart-count").textContent = n;
-}
-
-function openCart() {
-  hideCard();
-  document.getElementById("cart-done").hidden = true;
-  document.getElementById("cart-msg").textContent = "";
-  renderCart();
-  document.getElementById("cart").hidden = false;
-}
-
-function closeCart() {
-  document.getElementById("cart").hidden = true;
-}
-
-function renderCart() {
-  const ul = document.getElementById("cart-lines");
-  ul.innerHTML = "";
-  let total = 0;
-  for (const [name, { product, qty }] of cart) {
-    total += product.price * qty;
-    const li = document.createElement("li");
-    const label = document.createElement("span");
-    label.className = "name";
-    label.textContent = `${name} × ${qty}`;
-    const minus = document.createElement("button");
-    minus.textContent = "−";
-    minus.setAttribute("aria-label", `One less ${name}`);
-    minus.addEventListener("click", () => changeQty(name, -1));
-    const plus = document.createElement("button");
-    plus.textContent = "+";
-    plus.setAttribute("aria-label", `One more ${name}`);
-    plus.addEventListener("click", () => changeQty(name, 1));
-    li.append(label, minus, plus);
-    ul.appendChild(li);
-  }
-  const empty = cart.size === 0;
-  document.getElementById("cart-empty").hidden = !empty;
-  document.getElementById("cart-checkout").hidden = empty;
-  document.getElementById("cart-total").textContent = `$${total.toFixed(2)}`;
-}
-
-function placeOrder() {
-  const time = document.getElementById("pickup-time").value;
-  const msg = document.getElementById("cart-msg");
-  if (cart.size === 0) return;
-  if (!time) { // edge case: no pickup time chosen
-    msg.textContent = "Please choose a pickup time first.";
-    return;
-  }
-  msg.textContent = "";
-  cart.clear();
-  updateCartCount();
-  renderCart();
-  document.getElementById("cart-empty").hidden = true;
-  const done = document.getElementById("cart-done");
-  done.textContent = `Order placed for ${time} (simulated: nothing was sent and nothing was charged).`;
-  done.hidden = false;
-  document.getElementById("pickup-time").value = "";
-}
-
-let toastTimer = null;
-function showToast(text) {
-  const t = document.getElementById("toast");
-  t.textContent = text;
-  t.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (t.hidden = true), 1600);
 }

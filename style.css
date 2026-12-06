@@ -83,39 +83,7 @@ html, body {
 .card-add {
   width: 100%; padding: 10px;
   border: 2px solid #2b1d14; border-radius: 999px;
-  background: #2b1d14; color: #fff6d6; font-weight: 600;
-  font-size: 15px; cursor: pointer;
-}
-.card-add:disabled { background: #e8dcc0; color: #2b1d14; cursor: not-allowed; }
-
-.cart-btn {
-  margin-left: 20px; padding: 6px 14px;
-  border: 2px solid #2b1d14; border-radius: 999px;
-  background: #fffaf0; color: #2b1d14;
-  font: inherit; font-weight: 600; cursor: pointer;
-}
-.cart { top: 72px; max-height: calc(100vh - 120px); overflow-y: auto; }
-.cart-lines { list-style: none; padding: 0; margin: 0 0 12px; }
-.cart-lines li {
-  display: flex; align-items: center; gap: 8px;
-  padding: 8px 0; border-bottom: 1px solid #e8dcc0;
-}
-.cart-lines .name { flex: 1; }
-.cart-lines button {
-  width: 28px; height: 28px; border: 2px solid #2b1d14; border-radius: 50%;
-  background: #fffaf0; font-weight: 700; cursor: pointer;
-}
-.cart-total { display: flex; justify-content: space-between; font-weight: 700; }
-.cart label { display: block; font-size: 13px; margin-bottom: 4px; }
-.cart select { width: 100%; padding: 8px; margin-bottom: 8px; font: inherit; }
-.cart-msg { color: #b03a2e; font-size: 14px; min-height: 1em; margin: 0 0 8px; }
-.cart-note { font-size: 12px; opacity: 0.7; margin: 10px 0 0; }
-.cart-done { font-weight: 600; }
-
-.toast {
-  position: fixed; left: 50%; top: 72px; transform: translateX(-50%);
-  margin: 0; padding: 8px 16px; border-radius: 999px;
-  background: #2b1d14; color: #fff6d6; font-size: 14px; z-index: 5;
+  background: #e8dcc0; color: #2b1d14; font-weight: 600;
 }
 
 .footer {
