@@ -39,6 +39,24 @@ Download the folder and open `index.html` in a browser. Use the menu to reach Be
 
 **How it will work (planned):** send orders to the store, use its real menu, prices and photos, and publish on GitHub Pages so people can use it on their phones.
 
+## User test
+
+**Who:** my roommate Zipeng, an office worker, designer and regular Koufuku customer who lives in LIC. He agreed to try it and knew he could stop at any time.
+
+**What he did:** played with the homepage shelf for a while and noticed everything on it was on sale; spent most of his time on the Bento page; built a bento to his own taste and placed the order without help.
+
+**What he said:**
+- He usually waits in line for bento, and doesn't go when it rains. Ordering ahead means he can pick it up on his way home from the subway.
+- The site is cute; the physics shelf is the highlight. He asked if it would still work in a phone app.
+- He never knew "Koufuku" means happiness and found that meaningful.
+- Pickup-only makes sense for LIC residents. The Market layout feels new but has few products.
+- He likes the Bento page most, especially the daily menu.
+- As a designer he likes the consistent illustrations, but a first-time customer may not know what a dish is from the drawing alone.
+
+**What I learned:** rain and the commute, not just the line, are the real reasons to order ahead. Illustrations work as a brand but can fail as information on a food menu.
+
+**Next change:** a one-line description for each dish (ingredients, spicy, contains pork), so first-time customers know what they're ordering. Full notes: [`docs/user-test.md`](docs/user-test.md).
+
 ## Status
 
 | Part | Status |
