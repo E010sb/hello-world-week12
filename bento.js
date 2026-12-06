@@ -83,8 +83,14 @@ function renderDishes() {
       btn.setAttribute("aria-pressed", picked);
       // Can't pick: no size yet, sold out, or already full (unless un-picking)
       btn.disabled = !state.size || d.soldOut || (full && !picked);
+      // name, one-line description and quick facts, so first-time customers
+      // know what each dish is (added after the user test)
       btn.innerHTML = `<img class="dish-art" src="${DishArt.dishImage(d.id)}" alt="">
-        <span class="dish-name">${d.en}<span>${d.zh}</span></span>
+        <span class="dish-text">
+          <span class="dish-name">${d.en}<span>${d.zh}</span></span>
+          <span class="dish-desc">${d.desc}</span>
+          <span class="dish-tags">${d.tags.map(t => `<span class="chip chip-${t.toLowerCase()}">${t}</span>`).join("")}</span>
+        </span>
         ${d.soldOut ? '<span class="tag">Sold out</span>' : ""}`;
       btn.addEventListener("click", () => toggleDish(d.id));
       box.appendChild(btn);

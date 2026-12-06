@@ -23,25 +23,43 @@ const BENTO_SIZES = {
 };
 
 // color = the main color of the dish, used for its little illustration
+// desc  = one line so a first-time customer knows what the dish is (added after the user test)
+// tags  = quick facts: Spicy, a meat, Vegetarian/Vegan, and common allergens
 const TODAY_DISHES = [
   // ---- meat 肉类
-  { id: "m1", type: "meat", en: "Braised pork belly", zh: "红烧肉", color: "#9c3d1a" },
-  { id: "m2", type: "meat", en: "Kung pao chicken", zh: "宫保鸡丁", color: "#d9480f" },
-  { id: "m3", type: "meat", en: "Sweet & sour pork", zh: "糖醋里脊", color: "#e8590c" },
-  { id: "m4", type: "meat", en: "Black pepper beef", zh: "黑椒牛柳", color: "#5c3a21" },
-  { id: "m5", type: "meat", en: "Teriyaki chicken", zh: "照烧鸡", color: "#b5651d" },
-  { id: "m6", type: "meat", en: "Salt & pepper shrimp", zh: "椒盐虾", color: "#ff6b4a", soldOut: true },
-  { id: "m7", type: "meat", en: "Mapo tofu with pork", zh: "麻婆豆腐", color: "#c92a2a" },
-  { id: "m8", type: "meat", en: "Cola chicken wings", zh: "可乐鸡翅", color: "#7a3a0e" },
+  { id: "m1", type: "meat", en: "Braised pork belly", zh: "红烧肉", color: "#9c3d1a",
+    desc: "Pork belly slow-cooked in soy sauce and sugar, sweet and rich", tags: ["Pork"] },
+  { id: "m2", type: "meat", en: "Kung pao chicken", zh: "宫保鸡丁", color: "#d9480f",
+    desc: "Diced chicken stir-fried with peanuts and dried chilies", tags: ["Chicken", "Spicy", "Peanuts"] },
+  { id: "m3", type: "meat", en: "Sweet & sour pork", zh: "糖醋里脊", color: "#e8590c",
+    desc: "Crispy pork in a tangy sweet-and-sour sauce with pineapple", tags: ["Pork"] },
+  { id: "m4", type: "meat", en: "Black pepper beef", zh: "黑椒牛柳", color: "#5c3a21",
+    desc: "Tender beef strips and peppers in black pepper sauce", tags: ["Beef"] },
+  { id: "m5", type: "meat", en: "Teriyaki chicken", zh: "照烧鸡", color: "#b5651d",
+    desc: "Grilled chicken with a sweet soy glaze and sesame", tags: ["Chicken", "Sesame"] },
+  { id: "m6", type: "meat", en: "Salt & pepper shrimp", zh: "椒盐虾", color: "#ff6b4a",
+    desc: "Crispy fried shrimp tossed with salt, pepper and chili", tags: ["Shellfish", "Spicy"], soldOut: true },
+  { id: "m7", type: "meat", en: "Mapo tofu with pork", zh: "麻婆豆腐", color: "#c92a2a",
+    desc: "Soft tofu and minced pork in a spicy Sichuan chili sauce", tags: ["Pork", "Spicy"] },
+  { id: "m8", type: "meat", en: "Cola chicken wings", zh: "可乐鸡翅", color: "#7a3a0e",
+    desc: "Chicken wings braised in cola and soy, sweet and sticky", tags: ["Chicken"] },
   // ---- vegetables 素菜
-  { id: "v1", type: "veg", en: "Stir-fried bok choy", zh: "清炒小白菜", color: "#40c057" },
-  { id: "v2", type: "veg", en: "Garlic broccoli", zh: "蒜蓉西兰花", color: "#2b8a3e" },
-  { id: "v3", type: "veg", en: "Tomato & egg", zh: "番茄炒蛋", color: "#fa5252" },
-  { id: "v4", type: "veg", en: "Dry-fried green beans", zh: "干煸四季豆", color: "#5c940d" },
-  { id: "v5", type: "veg", en: "Fish-fragrant eggplant", zh: "鱼香茄子", color: "#862e9c" },
-  { id: "v6", type: "veg", en: "Hot & sour potato strips", zh: "酸辣土豆丝", color: "#fcc419" },
-  { id: "v7", type: "veg", en: "Vinegar napa cabbage", zh: "醋溜白菜", color: "#d8f5a2" },
-  { id: "v8", type: "veg", en: "Stir-fried bean sprouts", zh: "炒豆芽", color: "#fff3bf" },
+  { id: "v1", type: "veg", en: "Stir-fried bok choy", zh: "清炒小白菜", color: "#40c057",
+    desc: "Baby bok choy stir-fried with garlic", tags: ["Vegan"] },
+  { id: "v2", type: "veg", en: "Garlic broccoli", zh: "蒜蓉西兰花", color: "#2b8a3e",
+    desc: "Broccoli stir-fried with plenty of garlic", tags: ["Vegan"] },
+  { id: "v3", type: "veg", en: "Tomato & egg", zh: "番茄炒蛋", color: "#fa5252",
+    desc: "Soft scrambled eggs with sweet, juicy tomatoes", tags: ["Vegetarian", "Egg"] },
+  { id: "v4", type: "veg", en: "Dry-fried green beans", zh: "干煸四季豆", color: "#5c940d",
+    desc: "Blistered green beans with chili and a little minced pork", tags: ["Pork", "Spicy"] },
+  { id: "v5", type: "veg", en: "Fish-fragrant eggplant", zh: "鱼香茄子", color: "#862e9c",
+    desc: "Eggplant in a sweet, sour, garlicky chili sauce (no fish)", tags: ["Vegetarian", "Spicy"] },
+  { id: "v6", type: "veg", en: "Hot & sour potato strips", zh: "酸辣土豆丝", color: "#fcc419",
+    desc: "Crunchy shredded potato with vinegar and chili", tags: ["Vegan", "Spicy"] },
+  { id: "v7", type: "veg", en: "Vinegar napa cabbage", zh: "醋溜白菜", color: "#d8f5a2",
+    desc: "Napa cabbage stir-fried with vinegar and dried chili", tags: ["Vegan", "Spicy"] },
+  { id: "v8", type: "veg", en: "Stir-fried bean sprouts", zh: "炒豆芽", color: "#fff3bf",
+    desc: "Quick-fried bean sprouts with scallions", tags: ["Vegan"] },
 ];
 
 const TODAY_DRINKS = [
