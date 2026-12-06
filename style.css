@@ -155,3 +155,120 @@ body.home { overflow: hidden; } /* the shelf fills the screen; other pages scrol
 .card-price .now { color: #e03131; font-size: 26px; font-weight: 800; }
 .cart-lines small { display: block; font-size: 12px; opacity: 0.7; margin-top: 2px; }
 .card-link { display: inline-block; margin: 0 0 12px; color: #2a2db8; font-weight: 700; }
+
+/* ======================= Bento page ======================= */
+html:has(body.page) { background-attachment: fixed; }
+body.page { min-height: 100%; background: transparent; } /* one smooth background, no seam */
+.topbar.solid {
+  position: sticky;
+  background: rgba(21, 22, 107, 0.92);
+  backdrop-filter: blur(8px);
+}
+.bento-page { max-width: 1160px; margin: 0 auto; padding: 24px 24px 64px; }
+
+.bento-hero { margin: 24px 0 32px; }
+.bento-hero .eyebrow { margin: 0; color: #f4c84a; font-weight: 700; letter-spacing: 0.04em; }
+.bento-hero h1 { margin: 6px 0 10px; font-size: clamp(40px, 7vw, 84px); line-height: 1; color: #f4c84a; }
+.bento-hero h1 span { font-size: 0.45em; color: #fff6d6; margin-left: 8px; white-space: nowrap; display: inline-block; }
+.bento-hero p { margin: 0 0 6px; font-size: 18px; }
+.bento-hero .sample-note { font-size: 13px; opacity: 0.65; }
+
+.builder { display: grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: start; }
+
+.step { margin-bottom: 36px; }
+.step h2 { display: flex; align-items: center; gap: 10px; font-size: 22px; margin: 0 0 14px; }
+.step h3 { font-size: 15px; margin: 18px 0 10px; opacity: 0.8; font-weight: 600; }
+.num {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: #f4c84a; color: #15166b; font-size: 16px; font-weight: 800;
+}
+.count { margin-left: auto; font-size: 14px; font-weight: 600; color: #f4c84a; }
+
+/* choice buttons share one look: cream card, yellow ring when chosen */
+.size, .dish, .option {
+  border: 2px solid transparent; border-radius: 16px;
+  background: #fffaf0; color: #2b1d14; font: inherit; text-align: left; cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s;
+}
+.size:hover:not(:disabled), .dish:hover:not(:disabled), .option:hover:not(:disabled) { transform: translateY(-2px); }
+.size.on, .dish.on, .option.on { border-color: #f4c84a; box-shadow: 0 0 0 3px #f4c84a; }
+.dish:disabled, .option:disabled { opacity: 0.45; cursor: not-allowed; }
+.dish:disabled .tag { opacity: 1; }
+
+.sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.size { padding: 18px; display: grid; gap: 4px; }
+.size strong { font-size: 20px; }
+.size strong span { font-weight: 400; opacity: 0.7; }
+.size em { font-style: normal; font-size: 22px; font-weight: 800; color: #2a2db8; }
+.size small { opacity: 0.75; }
+
+.dishes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.dish { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px; }
+.dish-name { font-weight: 600; font-size: 14px; line-height: 1.25; }
+.dish-name span { display: block; font-weight: 400; opacity: 0.7; }
+.tag {
+  position: absolute; top: -8px; right: 10px; padding: 2px 6px; border-radius: 6px;
+  background: #e03131; color: #fff; font-size: 11px; font-weight: 700;
+}
+
+/* a small grainy food blob in the dish's color */
+.blob {
+  flex: none; width: 44px; height: 44px; border-radius: 46% 54% 50% 50% / 55% 45% 55% 45%;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.35 0'/></filter><rect width='80' height='80' filter='url(%23n)'/></svg>"),
+    radial-gradient(circle at 35% 30%, rgba(255,255,255,0.6), transparent 45%),
+    var(--c);
+}
+
+.options { display: flex; flex-wrap: wrap; gap: 10px; }
+.option { padding: 10px 16px; border-radius: 999px; font-weight: 600; }
+
+/* ---------- summary column with the bento preview ---------- */
+.summary {
+  position: sticky; top: 88px;
+  padding: 20px; border-radius: 20px;
+  background: #fffaf0; color: #2b1d14;
+  border: 2px solid #2b1d14; box-shadow: 6px 6px 0 #0b0c3d;
+}
+.tray {
+  position: relative;
+  display: grid; gap: 8px; padding: 12px; margin-bottom: 14px;
+  border-radius: 18px; background: rgba(170, 195, 245, 0.55);
+  border: 3px solid #4c6ef5;
+  grid-template-columns: 1.1fr 1fr; grid-auto-rows: 64px;
+}
+.tray .base { grid-row: span 2; }
+.tray.slots-3 .base { grid-row: span 3; }
+.slot {
+  display: grid; place-items: center; padding: 6px; text-align: center;
+  border-radius: 12px; font-size: 12px; font-weight: 700;
+  border: 2px dashed rgba(43, 29, 20, 0.25); color: rgba(43, 29, 20, 0.45);
+}
+.slot.filled {
+  border: 0; color: #2b1d14;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.3 0'/></filter><rect width='80' height='80' filter='url(%23n)'/></svg>"),
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,0.55), transparent 55%),
+    var(--c);
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+}
+.cup {
+  position: absolute; right: -14px; bottom: -14px;
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800;
+  background: #fffaf0; border: 3px dashed #4c6ef5; color: #fff;
+}
+.cup.filled { border-style: solid; background: radial-gradient(circle at 35% 30%, #ffe8a3, #d9822b); }
+
+.summary-list { list-style: none; padding: 0; margin: 0 0 10px; font-size: 14px; }
+.summary-list li { padding: 5px 0; border-bottom: 1px solid #e8dcc0; }
+.summary-price { font-size: 26px; font-weight: 800; margin: 6px 0; }
+.summary-missing { color: #c92a2a; font-size: 14px; min-height: 1.2em; margin: 0 0 10px; }
+
+.page-footer { padding: 24px; font-size: 12px; opacity: 0.75; text-align: center; }
+
+@media (max-width: 860px) {
+  .builder { grid-template-columns: 1fr; }
+  .summary { position: static; }
+  .sizes { grid-template-columns: 1fr; }
+}

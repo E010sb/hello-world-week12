@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Today's Bento · Koufuku Market (prototype)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+  <header class="topbar solid">
+    <a class="logo" href="index.html">Koufuku 幸福</a>
+    <nav>
+      <a href="bento.html" aria-current="page">Bento</a>
+      <a href="#" aria-disabled="true" class="soon" title="Coming soon">Market</a>
+      <button id="cart-btn" class="cart-btn">Cart (<span id="cart-count">0</span>)</button>
+    </nav>
+  </header>
+
+  <main class="bento-page">
+    <section class="bento-hero">
+      <p class="eyebrow" id="today-date">Today</p>
+      <h1>Today's Bento <span>今日盒饭</span></h1>
+      <p>Our dishes change every day. Pick yours, then pick it up in the store.</p>
+      <p class="sample-note">Sample menu and prices for this prototype.</p>
+    </section>
+
+    <div class="builder">
+      <div class="builder-steps">
+        <section class="step">
+          <h2><span class="num">1</span> Choose a size</h2>
+          <div class="sizes" id="sizes" role="radiogroup" aria-label="Bento size"></div>
+        </section>
+
+        <section class="step">
+          <h2><span class="num">2</span> Pick your dishes <span class="count" id="dish-count"></span></h2>
+          <h3>Meat 肉类</h3>
+          <div class="dishes" id="meat"></div>
+          <h3>Vegetables 素菜</h3>
+          <div class="dishes" id="veg"></div>
+        </section>
+
+        <section class="step">
+          <h2><span class="num">3</span> Rice or noodles</h2>
+          <div class="options" id="bases" role="radiogroup" aria-label="Rice or noodles"></div>
+        </section>
+
+        <section class="step">
+          <h2><span class="num">4</span> Drink or soup</h2>
+          <div class="options" id="drinks" role="radiogroup" aria-label="Drink or soup"></div>
+        </section>
+      </div>
+
+      <aside class="summary" aria-label="Your bento">
+        <div class="tray" id="tray"></div>
+        <ul class="summary-list" id="summary-list"></ul>
+        <p class="summary-price" id="summary-price"></p>
+        <p class="summary-missing" id="summary-missing" role="status"></p>
+        <button class="card-add" id="bento-add">Add bento to cart</button>
+        <p class="cart-note">Pick up in store at the time you choose in the cart.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="page-footer">28-02 42nd Rd, Long Island City, NY 11101</footer>
+
+  <script src="menu.js"></script>
+  <script src="cart.js"></script>
+  <script src="bento.js"></script>
+</body>
+</html>

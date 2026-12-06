@@ -1,0 +1,179 @@
+// bento.js: build-your-own bento.
+// Small bowl = 2 dishes + rice or fried noodles + a drink or soup.
+// Large bowl = 3 dishes + rice or noodles + a drink or soup.
+
+const state = { size: null, dishes: [], base: null, drink: null };
+const $ = id => document.getElementById(id);
+const money = KoufukuCart.money;
+
+// Today's date, so the menu reads as "today's"
+$("today-date").textContent = new Date().toLocaleDateString("en-US", {
+  weekday: "long", month: "long", day: "numeric",
+});
+
+// ---------- step 1: size ----------
+function renderSizes() {
+  const box = $("sizes");
+  box.innerHTML = "";
+  for (const [key, s] of Object.entries(BENTO_SIZES)) {
+    const btn = document.createElement("button");
+    btn.className = "size" + (state.size === key ? " on" : "");
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", state.size === key);
+    btn.innerHTML = `<strong>${s.label} <span>${s.zh}</span></strong>
+      <em>${money(s.price)}</em>
+      <small>${s.desc}</small>`;
+    btn.addEventListener("click", () => chooseSize(key));
+    box.appendChild(btn);
+  }
+}
+
+function chooseSize(key) {
+  state.size = key;
+  const max = BENTO_SIZES[key].dishes;
+  // Going from large to small: keep only the first dishes that still fit
+  if (state.dishes.length > max) state.dishes = state.dishes.slice(0, max);
+  // The bases differ by size (fried noodles vs noodles), so check the choice still exists
+  if (!BENTO_SIZES[key].bases.includes(state.base)) state.base = null;
+  render();
+}
+
+// ---------- step 2: dishes ----------
+function renderDishes() {
+  const max = state.size ? BENTO_SIZES[state.size].dishes : 0;
+  const full = state.size && state.dishes.length >= max;
+  $("dish-count").textContent = state.size
+    ? `${state.dishes.length} of ${max} chosen`
+    : "choose a size first";
+
+  for (const type of ["meat", "veg"]) {
+    const box = $(type);
+    box.innerHTML = "";
+    for (const d of TODAY_DISHES.filter(d => d.type === type)) {
+      const picked = state.dishes.includes(d.id);
+      const btn = document.createElement("button");
+      btn.className = "dish" + (picked ? " on" : "");
+      btn.setAttribute("aria-pressed", picked);
+      // Can't pick: no size yet, sold out, or already full (unless un-picking)
+      btn.disabled = !state.size || d.soldOut || (full && !picked);
+      btn.innerHTML = `<span class="blob" style="--c:${d.color}"></span>
+        <span class="dish-name">${d.en}<span>${d.zh}</span></span>
+        ${d.soldOut ? '<span class="tag">Sold out</span>' : ""}`;
+      btn.addEventListener("click", () => toggleDish(d.id));
+      box.appendChild(btn);
+    }
+  }
+}
+
+function toggleDish(id) {
+  const i = state.dishes.indexOf(id);
+  if (i >= 0) state.dishes.splice(i, 1);
+  else if (state.dishes.length < BENTO_SIZES[state.size].dishes) state.dishes.push(id);
+  render();
+}
+
+// ---------- steps 3 and 4: base and drink ----------
+function renderOptions(boxId, options, key, disabled) {
+  const box = $(boxId);
+  box.innerHTML = "";
+  for (const opt of options) {
+    const btn = document.createElement("button");
+    btn.className = "option" + (state[key] === opt ? " on" : "");
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", state[key] === opt);
+    btn.disabled = disabled;
+    btn.textContent = opt;
+    btn.addEventListener("click", () => { state[key] = opt; render(); });
+    box.appendChild(btn);
+  }
+}
+
+// ---------- the bento preview and summary ----------
+function dishById(id) { return TODAY_DISHES.find(d => d.id === id); }
+
+function renderTray() {
+  const tray = $("tray");
+  const slots = state.size ? BENTO_SIZES[state.size].dishes : 2;
+  tray.className = "tray slots-" + slots;
+  tray.innerHTML = "";
+
+  const base = document.createElement("div");
+  base.className = "slot base" + (state.base ? " filled" : "");
+  base.style.setProperty("--c", state.base && state.base.startsWith("Rice") ? "#fffaf0" : "#f2c46d");
+  base.textContent = state.base ? state.base.split(" ").slice(0, -1).join(" ") || state.base : "rice / noodles";
+  tray.appendChild(base);
+
+  for (let i = 0; i < slots; i++) {
+    const d = dishById(state.dishes[i]);
+    const slot = document.createElement("div");
+    slot.className = "slot dish-slot" + (d ? " filled" : "");
+    if (d) slot.style.setProperty("--c", d.color);
+    slot.textContent = d ? d.en : "dish " + (i + 1);
+    tray.appendChild(slot);
+  }
+
+  const cup = document.createElement("div");
+  cup.className = "cup" + (state.drink ? " filled" : "");
+  cup.textContent = state.drink ? "✓" : "";
+  cup.title = state.drink || "drink or soup";
+  tray.appendChild(cup);
+}
+
+function missing() {
+  if (!state.size) return "Choose a size.";
+  const need = BENTO_SIZES[state.size].dishes - state.dishes.length;
+  if (need > 0) return `Pick ${need} more dish${need > 1 ? "es" : ""}.`;
+  if (!state.base) return "Choose rice or noodles.";
+  if (!state.drink) return "Choose a drink or soup.";
+  return "";
+}
+
+function renderSummary() {
+  const list = $("summary-list");
+  list.innerHTML = "";
+  const rows = [
+    state.size && `${BENTO_SIZES[state.size].label} ${BENTO_SIZES[state.size].zh}`,
+    ...state.dishes.map(id => { const d = dishById(id); return `${d.en} ${d.zh}`; }),
+    state.base,
+    state.drink,
+  ].filter(Boolean);
+  for (const r of rows) {
+    const li = document.createElement("li");
+    li.textContent = r;
+    list.appendChild(li);
+  }
+  $("summary-price").textContent = state.size ? money(BENTO_SIZES[state.size].price) : "";
+  const msg = missing();
+  $("summary-missing").textContent = msg;
+  $("bento-add").disabled = msg !== "";
+}
+
+function render() {
+  renderSizes();
+  renderDishes();
+  renderOptions("bases", state.size ? BENTO_SIZES[state.size].bases : ["Rice 米饭", "Fried noodles / noodles"], "base", !state.size);
+  renderOptions("drinks", TODAY_DRINKS, "drink", false);
+  renderTray();
+  renderSummary();
+}
+
+// ---------- add to the shared cart ----------
+$("bento-add").addEventListener("click", () => {
+  if (missing()) return;
+  const size = BENTO_SIZES[state.size];
+  const dishes = state.dishes.map(id => dishById(id).en).join(", ");
+  KoufukuCart.add({
+    // Same choices = same line, so ordering it twice raises the quantity
+    id: `bento:${state.size}:${[...state.dishes].sort().join("+")}:${state.base}:${state.drink}`,
+    name: `${size.label} bento`,
+    price: size.price,
+    detail: `${dishes} · ${state.base} · ${state.drink}`,
+  });
+  // Start fresh for the next bento, keeping the size
+  state.dishes = [];
+  state.base = null;
+  state.drink = null;
+  render();
+});
+
+render();
