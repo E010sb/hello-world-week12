@@ -32,3 +32,24 @@ The homepage shelf: products drop, can be dragged and tossed, and a tap opens an
 - Whether my "90% Asian LIC residents" estimate matches who actually shops there.
 - How the shelf feels on a real phone (touch).
 
+## Week 12 · Dry run (Dec 7)
+
+### What I built since Week 11
+- Original illustrations for every product, drawn in code, and a deep blue background.
+- Sale prices on the homepage cards (red SALE badge, old price struck through).
+- Bento page: today's 8 meat and 8 vegetable dishes, small/large bowl builder, date and week strip.
+- Market page: aisles by category with price tags on the shelf edge.
+- Cart page: pickup only, pickup time slots, name/phone, order status.
+
+### One decision and why
+[e.g. Illustrations instead of real photos: one consistent style and no need for the store's photo permission. The user test showed the cost: first-time customers may not recognize a dish.]
+
+### User test
+See `docs/user-test.md`.
+
+### Notes from the class diagram review
+[What classmates wrote on my diagram, what I tried, what happened.]
+
+### Still needs checking
+- Real menu, prices and photos from the store (and permission to use them).
+- Whether the site works well on a real phone.

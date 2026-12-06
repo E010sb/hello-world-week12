@@ -65,9 +65,22 @@ Visitors choose a size, pick their dishes, a base and a drink or soup. A bento p
 - **Edge case, reload:** an order in progress is still shown after reloading the cart page.
 - **Accessibility:** the same products are listed as buttons for keyboard and screen-reader users; Esc closes the card.
 
-## Where it runs
+## How it works
 
-Everything runs in the visitor's browser: p5.js draws the canvas, Matter.js runs the physics, product data is a local file, and the cart is saved in the browser's local storage so it stays the same across pages. Nothing is sent to a server. There is no server logic and no AI model running while someone uses the site. Hosting on GitHub Pages is planned.
+![System map](docs/system-map.jpg)
+
+**In.** The visitor shops online: picks items (Market), builds a bento (Bento), and checks out in the Cart. Then they set up pickup: time, name and phone number.
+
+**Browser, 4 pages.** Everything runs in the visitor's browser. Homepage shows sale products; Bento lets you pick a bento; Market shows products and prices; Cart handles pickup. One set of data files feeds all four pages, and all pages share one cart saved in the browser.
+
+**Out.** Products, bento, cart and order status (received → preparing → ready → picked up).
+
+- **No server · store not connected (simulated).** Nothing leaves the browser. Orders, menu and prices are samples. No online payment: you pay at pickup.
+- **AI: only while building.** I gave the ideas, Claude wrote the code. No AI runs when someone uses the site.
+
+## How it will work (planned)
+
+Send orders to the store, use its real menu, prices and photos, and publish on GitHub Pages for phones.
 
 ## Credits
 
@@ -75,9 +88,16 @@ Everything runs in the visitor's browser: p5.js draws the canvas, Matter.js runs
 - **Interaction reference:** the homepage of [onecuriousdsouza.com](https://www.onecuriousdsouza.com/) by Ankita D'Souza (drag-to-reshelve product pile). No artwork or code was copied.
 - **Libraries:** [p5.js](https://p5js.org/) (LGPL-2.1), [Matter.js](https://brm.io/matter-js/) (MIT).
 - **Store information:** [NYC Tourism](https://www.nyctourism.com/articles/asian-culture-long-island-city/), [Atly](https://www.atly.com/location/KoufukuMarket). Snack names in the sample data come from NYC Tourism's description.
-- **AI use:** Claude (Anthropic) wrote the code and drew the illustrations in code from my ideas and feedback.
 - **Privacy:** the pickup name and phone stay in the visitor's own browser (localStorage); nothing is sent anywhere.
 - **Store:** this is a student concept project, not affiliated with or approved by Koufuku Market.
+
+## AI use
+
+AI helped develop the software; no AI runs when someone uses the site.
+
+- **Me:** the store, the audience and the change of direction from my Week 10 idea; the interaction reference; the site structure (sale shelf, Bento, Market, Cart); the bento rules and daily menu; pickup only with an order status; the illustration style; every design change after reviewing each version; the user test.
+- **Claude (Anthropic):** wrote the code and drew the illustrations in code from my ideas and feedback, researched the store online, drafted this README, and suggested some options I chose from (deep blue background, the opening bento lid, shelf price tags, the calendar strip, the order status steps).
+- **What I checked:** I tried every page and flow, and tested the key interaction with a real user (see `docs/user-test.md`).
 
 ## Files
 
@@ -95,4 +115,5 @@ Everything runs in the visitor's browser: p5.js draws the canvas, Matter.js runs
 | `cart.html`, `checkout.js` | Cart page: pickup time, details, order status (simulated) |
 | `style.css` | All styles |
 | `lib/` | p5.js and Matter.js |
+| `docs/` | System map (my drawing), user test notes |
 | `PROCESS.md` | Process record: decisions, user test, what's next |
