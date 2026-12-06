@@ -155,6 +155,7 @@ body.home { overflow: hidden; } /* the shelf fills the screen; other pages scrol
 .card-price .now { color: #e03131; font-size: 26px; font-weight: 800; }
 .cart-lines small { display: block; font-size: 12px; opacity: 0.7; margin-top: 2px; }
 .card-link { display: inline-block; margin: 0 0 12px; color: #2a2db8; font-weight: 700; }
+.card-link[hidden] { display: none; } /* only bento cards show the link */
 
 /* ======================= Bento page ======================= */
 /* scrolling pages: let the page (and its background) grow with the content */
