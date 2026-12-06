@@ -25,8 +25,10 @@ function setup() {
   buildWalls();
 
   // Drop products in one at a time, bento boxes first so snacks land on top
-  spawnQueue = [...PRODUCTS].sort((a, b) => (a.kind === "bento" ? -1 : 1));
-  spawnQueue.forEach((p, i) => setTimeout(() => addItem(p), 250 * i));
+  // Phones get fewer products so the pile doesn't overflow the small screen
+  const shown = width < 600 ? PRODUCTS.filter((_, i) => i % 2 === 0) : PRODUCTS;
+  spawnQueue = [...shown].sort((a, b) => (a.kind === "bento" ? -1 : 1));
+  spawnQueue.forEach((p, i) => setTimeout(() => addItem(p), 180 * i));
 
   buildProductList();
   document.getElementById("card-close").addEventListener("click", hideCard);
@@ -35,8 +37,8 @@ function setup() {
 }
 
 function scaleFactor() {
-  // Bigger than before so the pile fills more of the screen
-  return constrain(width / 1100, 0.55, 1.25);
+  // Big products so the pile fills the lower half of the screen
+  return constrain(width / 1000, 0.6, 1.35);
 }
 
 function buildWalls() {

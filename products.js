@@ -21,4 +21,13 @@ const PRODUCTS = [
   { name: "Pocky", price: 2.29,               kind: "snack", line: "Placeholder: check flavors in store.",            color: "#c0392b", w: 45,  h: 140 },
   { name: "Yakult", price: 1.49,              kind: "snack", line: "Placeholder drink: check in store.",              color: "#e84393", w: 40,  h: 80 },
   { name: "Cup Ramen", price: 1.99,           kind: "snack", line: "Placeholder: check which brands they carry.",     color: "#b7791f", w: 90,  h: 100 },
+  { name: "Teriyaki Bento", price: 12.49,       kind: "bento", line: "Placeholder: check the real bento menu in store.", color: "#2f9e44", w: 190, h: 120 },
+  { name: "Daifuku Mochi", price: 3.99,          kind: "snack", line: "Placeholder: soft mochi, check flavors in store.", color: "#f8c8d8", w: 90,  h: 70 },
+  { name: "Dorayaki", price: 2.49,               kind: "snack", line: "Placeholder: pancakes with red bean filling.",   color: "#c97b3a", w: 100, h: 70 },
+  { name: "Strawberry Milk", price: 2.99,        kind: "snack", line: "Placeholder drink: check brands in store.",      color: "#ff8fab", w: 60,  h: 110 },
+  { name: "Soy Sauce", price: 4.99,              kind: "snack", line: "Placeholder pantry item.",                        color: "#3b1f14", w: 55,  h: 150 },
+  { name: "Seaweed Snack", price: 1.99,          kind: "snack", line: "Placeholder: roasted seaweed sheets.",           color: "#1b4332", w: 120, h: 60 },
+  { name: "Rice Crackers", price: 3.49,          kind: "snack", line: "Placeholder: senbei, check brands in store.",    color: "#e9c46a", w: 100, h: 130 },
+  { name: "Frozen Dumplings", price: 7.99,       kind: "snack", line: "Placeholder freezer item.",                       color: "#4dabf7", w: 140, h: 110 },
+  { name: "Green Tea", price: 2.29,              kind: "snack", line: "Placeholder bottled tea.",                         color: "#94d82d", w: 50,  h: 150 },
 ];

@@ -244,6 +244,119 @@ const ART = {
     rrect(g, 0, h * 0.06, w, h * 0.12, 4, lin(g, 0, 0, w, 0, ["#f1f3f5", "#adb5bd", "#f8f9fa"])); // foil lid
     sheen(g, 0, h * 0.14, w, h * 0.86);
   },
+  "Daifuku Mochi"(g, w, h) {
+    // three soft mochi on a little tray
+    rrect(g, 0, h * 0.62, w, h * 0.38, 8, lin(g, 0, h * 0.62, 0, h, ["#ffe3ec", "#f3a6bd"]));
+    for (const [x, c1, c2] of [[0.22, "#ffffff", "#f1e3e9"], [0.5, "#ffe0ea", "#f59fbb"], [0.78, "#e9f7d0", "#a9d18e"]]) {
+      ellipseFill(g, w * x, h * 0.55, w * 0.17, h * 0.3, 0, rad(g, w * x, h * 0.55, w * 0.2, c1, c2));
+    }
+  },
+
+  Dorayaki(g, w, h) {
+    ellipseFill(g, w * 0.5, h * 0.66, w * 0.48, h * 0.3, 0, lin(g, 0, h * 0.4, 0, h, ["#e8a25a", "#8a4b1c"]));
+    rrect(g, w * 0.08, h * 0.42, w * 0.84, h * 0.16, h * 0.08, lin(g, 0, 0, w, 0, ["#5a1f1f", "#7a2e2e"])); // red bean
+    ellipseFill(g, w * 0.5, h * 0.34, w * 0.48, h * 0.3, 0, lin(g, 0, 0, 0, h * 0.64, ["#f6c27a", "#b5651d"]));
+    ellipseFill(g, w * 0.4, h * 0.26, w * 0.18, h * 0.07, -0.2, "rgba(255,255,255,0.3)");
+  },
+
+  "Strawberry Milk"(g, w, h) {
+    // carton with a gable top
+    g.beginPath();
+    g.moveTo(w * 0.05, h * 0.28);
+    g.lineTo(w * 0.5, h * 0.06);
+    g.lineTo(w * 0.95, h * 0.28);
+    g.lineTo(w * 0.95, h);
+    g.lineTo(w * 0.05, h);
+    g.closePath();
+    g.fillStyle = lin(g, 0, 0, 0, h, ["#fff0f5", "#ffc2d4"]);
+    g.fill();
+    rrect(g, w * 0.4, 0, w * 0.2, h * 0.1, 2, "#ff8fab"); // spout fold
+    // strawberry
+    g.beginPath();
+    g.moveTo(w * 0.5, h * 0.84);
+    g.quadraticCurveTo(w * 0.14, h * 0.6, w * 0.32, h * 0.5);
+    g.quadraticCurveTo(w * 0.5, h * 0.44, w * 0.68, h * 0.5);
+    g.quadraticCurveTo(w * 0.86, h * 0.6, w * 0.5, h * 0.84);
+    g.fillStyle = rad(g, w * 0.5, h * 0.62, w * 0.35, "#ff6b81", "#d6223b");
+    g.fill();
+    ellipseFill(g, w * 0.5, h * 0.48, w * 0.16, h * 0.04, 0, "#40c057");
+    sheen(g, 0, 0, w, h);
+  },
+
+  "Soy Sauce"(g, w, h) {
+    g.beginPath();
+    g.moveTo(w * 0.38, h * 0.1);
+    g.lineTo(w * 0.62, h * 0.1);
+    g.lineTo(w * 0.62, h * 0.24);
+    g.quadraticCurveTo(w, h * 0.3, w * 0.96, h * 0.42);
+    g.lineTo(w * 0.96, h * 0.96);
+    g.quadraticCurveTo(w * 0.96, h, w * 0.86, h);
+    g.lineTo(w * 0.14, h);
+    g.quadraticCurveTo(w * 0.04, h, w * 0.04, h * 0.96);
+    g.lineTo(w * 0.04, h * 0.42);
+    g.quadraticCurveTo(0, h * 0.3, w * 0.38, h * 0.24);
+    g.closePath();
+    g.fillStyle = lin(g, 0, 0, 0, h, ["#5c3a2e", "#1a0c08"]);
+    g.fill();
+    rrect(g, w * 0.34, 0, w * 0.32, h * 0.12, 3, lin(g, 0, 0, 0, h * 0.12, ["#ff6b6b", "#c92a2a"])); // red cap
+    rrect(g, w * 0.12, h * 0.5, w * 0.76, h * 0.28, 4, lin(g, 0, 0, w, 0, ["#ffd43b", "#fab005"])); // label
+    rrect(g, w * 0.24, h * 0.56, w * 0.52, h * 0.16, 3, "#c92a2a");
+    sheen(g, 0, 0, w, h);
+  },
+
+  "Seaweed Snack"(g, w, h) {
+    bag(g, w, h, "#2f9e44", "#0b3d2e", false);
+    for (let i = 0; i < 3; i++) {
+      rrect(g, w * (0.16 + i * 0.24), h * 0.24, w * 0.2, h * 0.52, 4, lin(g, 0, h * 0.24, 0, h * 0.76, ["#2b3a33", "#0d1511"]));
+      g.fillStyle = "rgba(120,200,140,0.25)";
+      g.fillRect(w * (0.18 + i * 0.24), h * 0.3, w * 0.03, h * 0.4);
+    }
+    sheen(g, 0, 0, w, h);
+  },
+
+  "Rice Crackers"(g, w, h) {
+    bag(g, w, h, "#ffe8a3", "#e09f3e");
+    for (const [x, y, r] of [[0.35, 0.42, 0.2], [0.65, 0.55, 0.18], [0.42, 0.72, 0.17]]) {
+      ellipseFill(g, w * x, h * y, w * r, w * r, 0, rad(g, w * x, h * y, w * r, "#f7d08a", "#b5651d"));
+      ellipseFill(g, w * x, h * y + w * r * 0.15, w * r * 0.7, w * r * 0.35, 0, "rgba(60,30,10,0.35)"); // soy glaze
+    }
+    sheen(g, 0, 0, w, h);
+  },
+
+  "Frozen Dumplings"(g, w, h) {
+    bag(g, w, h, "#a5d8ff", "#1c7ed6");
+    for (const [x, y] of [[0.3, 0.45], [0.62, 0.42], [0.46, 0.7]]) {
+      g.beginPath();
+      g.moveTo(w * (x - 0.17), h * y);
+      g.quadraticCurveTo(w * x, h * (y - 0.32), w * (x + 0.17), h * y);
+      g.quadraticCurveTo(w * x, h * (y + 0.14), w * (x - 0.17), h * y);
+      g.fillStyle = lin(g, 0, h * (y - 0.2), 0, h * (y + 0.1), ["#ffffff", "#e3e0d6"]);
+      g.fill();
+    }
+    // frost sparkles
+    for (const [x, y] of [[0.15, 0.2], [0.85, 0.25], [0.8, 0.8]]) ellipseFill(g, w * x, h * y, 2.5, 2.5, 0, "#ffffff");
+    sheen(g, 0, 0, w, h);
+  },
+
+  "Green Tea"(g, w, h) {
+    rrect(g, w * 0.3, 0, w * 0.4, h * 0.1, 3, lin(g, 0, 0, 0, h * 0.1, ["#ffffff", "#ced4da"])); // cap
+    g.beginPath();
+    g.moveTo(w * 0.3, h * 0.1);
+    g.lineTo(w * 0.7, h * 0.1);
+    g.quadraticCurveTo(w, h * 0.2, w * 0.96, h * 0.34);
+    g.lineTo(w * 0.96, h * 0.96);
+    g.quadraticCurveTo(w * 0.96, h, w * 0.86, h);
+    g.lineTo(w * 0.14, h);
+    g.quadraticCurveTo(w * 0.04, h, w * 0.04, h * 0.96);
+    g.lineTo(w * 0.04, h * 0.34);
+    g.quadraticCurveTo(0, h * 0.2, w * 0.3, h * 0.1);
+    g.closePath();
+    g.fillStyle = lin(g, 0, 0, 0, h, ["#e9fac8", "#a9e34b", "#5c940d"]);
+    g.fill();
+    rrect(g, w * 0.04, h * 0.48, w * 0.92, h * 0.26, 2, lin(g, 0, 0, w, 0, ["#2b8a3e", "#69db7c"])); // label band
+    ellipseFill(g, w * 0.5, h * 0.61, w * 0.16, h * 0.05, -0.5, "#e9fac8"); // leaf
+    sheen(g, 0, 0, w, h);
+  },
 };
 
 // ---------- bento boxes: frosted container, colored lid ----------
@@ -252,6 +365,7 @@ const BENTO = {
   "Chicken Katsu Bento": { lid: "#ff8a2a", lidDark: "#e8590c", food: katsuFood },
   "Salmon Bento": { lid: "#ff5d73", lidDark: "#d6336c", food: salmonFood },
   "Curry Bento": { lid: "#4c6ef5", lidDark: "#364fc7", food: curryFood },
+  "Teriyaki Bento": { lid: "#40c057", lidDark: "#2b8a3e", food: teriyakiFood },
 };
 
 function rice(g, w, h) {
@@ -279,6 +393,14 @@ function curryFood(g, w, h) {
   for (const [x, y] of [[0.6, 0.55], [0.74, 0.66], [0.66, 0.72]]) {
     ellipseFill(g, w * x, h * y, w * 0.035, h * 0.04, 0.4, "#ff922b"); // carrot
   }
+}
+
+function teriyakiFood(g, w, h) {
+  rice(g, w, h);
+  for (const [x, y] of [[0.6, 0.5], [0.74, 0.58], [0.64, 0.7], [0.8, 0.74]]) {
+    ellipseFill(g, w * x, h * y, w * 0.08, h * 0.1, 0.5, rad(g, w * x, h * y, w * 0.1, "#d9822b", "#7a3a0e"));
+  }
+  ellipseFill(g, w * 0.52, h * 0.82, w * 0.06, h * 0.06, 0, "#69db7c"); // broccoli
 }
 
 // Container body. frosted = closed (blurry food behind plastic); clear = lid off.
